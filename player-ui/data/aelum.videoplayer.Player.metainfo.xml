@@ -11,7 +11,7 @@
     <name>Aelum</name>
   </developer>
   <url type="homepage">https://aelum.dev</url>
-  <url type="bugtracker">https://github.com/aelum-dev/video-player/issues</url>
+  <url type="bugtracker">https://github.com/aelum-dev/aelum-video-player/issues</url>
   <!-- No bundled content of its own: an empty OARS 1.1 rating is the
        conventional "nothing to rate" marker for a player. -->
   <content_rating type="oars-1.1"/>
