@@ -63,8 +63,8 @@ characters — generated fixtures never exercise that.
 ## Worked example — idle auto-hide
 
 ```bash
-pkill -x video-player                       # GApplication is single-instance
-../../target/debug/video-player /tmp/videoplayer/harness.mkv &
+pkill -x aelum-video-player                 # GApplication is single-instance
+../../target/debug/aelum-video-player /tmp/videoplayer/harness.mkv &
 hyprctl clients -j                          # window at/size, logical
 ./build/shot /tmp/videoplayer/up.ppm 512 308 1024 576     # chrome up (just poked)
 sleep 4

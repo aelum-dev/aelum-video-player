@@ -26,7 +26,7 @@
   </categories>
   <launchable type="desktop-id">aelum.videoplayer.Player.desktop</launchable>
   <provides>
-    <binary>video-player</binary>
+    <binary>aelum-video-player</binary>
   </provides>
   <releases>
     <release version="0.1.11" date="2026-12-27">

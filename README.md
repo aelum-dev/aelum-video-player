@@ -3,7 +3,7 @@
 A media player for the [Aelum](https://aelum.dev) desktop: GTK4 + libadwaita on the outside,
 libmpv on the inside. A GNOME header bar and a bottom playback toolbar; in fullscreen the same
 controls float over the video and fade when the pointer goes idle.
-Binary `video-player`, app ID `aelum.videoplayer.Player`.
+Binary `aelum-video-player`, app ID `aelum.videoplayer.Player`.
 
 It is a Cargo workspace of three crates with one hard rule between them: the playback core knows
 nothing about GTK, and the UI never calls mpv directly. That seam is the reason the engine can be
@@ -47,7 +47,7 @@ On Arch that is `pacman -S rust pkgconf gtk4 libadwaita mpv libglvnd` — the sa
 ## Build and run
 
 ```bash
-cargo build --release --locked   # → target/release/video-player
+cargo build --release --locked   # → target/release/aelum-video-player
 cargo run -p player-ui -- some-video.mkv
 ```
 
@@ -55,7 +55,7 @@ cargo run -p player-ui -- some-video.mkv
 use it, so a build elsewhere resolves exactly the crates this one was tested with.
 
 The player is a single-instance `GApplication`. If you have a copy running from an earlier `cargo
-run`, start a new one only after that one is gone (`pkill -x video-player`).
+run`, start a new one only after that one is gone (`pkill -x aelum-video-player`).
 
 ## Test it
 
@@ -75,7 +75,7 @@ the render probe against that instead of the fixture.
 ```bash
 docker build -t video-player-build .
 docker run --rm -e DISPLAY="$DISPLAY" -v /tmp/.X11-unix:/tmp/.X11-unix \
-  video-player-build target/release/video-player some-video.mkv
+  video-player-build target/release/aelum-video-player some-video.mkv
 ```
 
 The image is `archlinux:latest` plus the packages above, and it builds with `--locked` — the

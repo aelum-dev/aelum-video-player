@@ -1,7 +1,7 @@
 # AGENTS.md — working notes for coding agents
 
 A modular media player: GTK4 + libadwaita UI, libmpv playback through the
-`mpv-engine` crate, Rust Cargo workspace. Binary: `video-player`
+`mpv-engine` crate, Rust Cargo workspace. Binary: `aelum-video-player`
 (app ID `aelum.videoplayer.Player`).
 
 ## Read these first
@@ -77,7 +77,7 @@ here are the crates and the choices around them.
 cargo build                                # workspace build
 cargo test --workspace                     # incl. headless mpv smoke + sw-render probe
 cargo clippy --workspace --all-targets     # must stay at 0 warnings
-pkill -x video-player                      # GApplication is single-instance: kill leftovers first
+pkill -x aelum-video-player                # GApplication is single-instance: kill leftovers first
 cargo run -p player-ui                     # GUI — interface tests (screen-capture checks)
                                            # launch WITHOUT a sample file
 cargo run -p player-ui -- some-video.mkv   # GUI with a file, for manual playback checks

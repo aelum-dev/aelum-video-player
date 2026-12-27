@@ -136,8 +136,8 @@ fn main() -> gtk::glib::ExitCode {
         move |app, files, _hint| {
             ensure_window(app, &shared);
             // Files named for us to open — what Nautilus (or any file manager)
-            // does through the desktop entry's `Exec=video-player %U`, and what
-            // `video-player clip.mkv` does — play straight away: naming a file
+            // does through the desktop entry's `Exec=aelum-video-player %U`, and what
+            // `aelum-video-player clip.mkv` does — play straight away: naming a file
             // is the request to play it. No "first title of the session opens
             // paused" exception: the single-instance application cannot tell a
             // cold start from a file handed to an already-running player, so

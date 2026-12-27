@@ -34,7 +34,7 @@ build() {
 package() {
     # build() ran in the source directory; package() starts at $srcdir again.
     cd "$pkgname-$pkgver"
-    install -Dm755 target/release/video-player "$pkgdir/usr/bin/video-player"
+    install -Dm755 target/release/aelum-video-player "$pkgdir/usr/bin/aelum-video-player"
     # pacman checks the declared `license=` against /usr/share/licenses/$pkgname,
     # so the license text ships with the package.
     install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
