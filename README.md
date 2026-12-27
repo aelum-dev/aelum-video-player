@@ -86,14 +86,32 @@ quickest way to check the tree builds on a machine with none of this project's s
 ```bash
 cp release.env.example release.env   # then set AELUM_GPG_KEY, see the file
 ./scripts/build-pkg.sh               # → dist/aelum-video-player-<ver>-1-x86_64.pkg.tar.zst
-                                     #   + .sha256 + detached .asc signature
+                                     #   + .sha256 + .sha256.asc + .asc signatures
 ./scripts/build-pkg.sh --no-sign     # same package, unsigned, for a test install
 ```
 
 `build-pkg.sh` checks the PKGBUILD's `pkgver` against the workspace version, packages the tracked
-tree, signs the result, and verifies the checksum and signature before it returns. Install the
-package on a test host with `sudo pacman -U dist/aelum-video-player-<ver>-1-x86_64.pkg.tar.zst`;
-it is not in any repository yet.
+tree, signs the package and its checksum, and verifies both signatures before it returns. Install
+the package on a test host with `sudo pacman -U dist/aelum-video-player-<ver>-1-x86_64.pkg.tar.zst`,
+or from the `[aelum]` repository with `sudo pacman -Syu && sudo pacman -S aelum-video-player`.
+
+## Release
+
+```bash
+./scripts/bump-version.sh 0.1.10 --changes "What changed" [--changes "…"]
+```
+
+One command cuts a full signed release: bumps `Cargo.toml`, `Cargo.lock`, `packaging/PKGBUILD` and
+the AppStream metainfo release list; gates on `cargo test` and zero-warning `cargo clippy`; makes a
+GPG-signed release commit and signed annotated tag `v<ver>`; pushes both; builds and GPG-signs the
+Arch package and its checksum; publishes to the `[aelum]` repository; attaches the signed artifacts
+to the GitHub release; and deletes the superseded package from R2 only after the new repository
+database verifies.
+
+Publishing needs `../repo` checked out with its `release.env` (R2 credentials + release signing
+key), this repo's `release.env` for package signing, an authenticated `gh` CLI, and a git GPG
+signing key (`user.signingkey`). `--no-push` and `--no-publish` are rehearsal stops; `--keep-old`
+leaves the previous package on R2.
 
 ## Your mpv configuration
 
@@ -112,7 +130,7 @@ player-core/    engine seam (the PlaybackEngine trait over mpv-engine), the play
 player-video/   the GLArea render sink; gllink.rs loads the GL symbols by hand (pure FFI)
 player-ui/      the only crate that knows libadwaita: main.rs, ui/, theme.rs, i18n.rs, data/
 packaging/      PKGBUILD for the Arch package
-scripts/        build-pkg.sh
+scripts/        build-pkg.sh, bump-version.sh (signed release pipeline)
 docs/           api-notes.md — API facts that cost real debugging time
 ```
 

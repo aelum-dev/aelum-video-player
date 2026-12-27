@@ -8,12 +8,12 @@
 #   2. Tars the tracked tree (`git ls-files`) into packaging/ as the PKGBUILD's
 #      source — a clean checkout, no target/ and no untracked scratch files.
 #   3. Runs makepkg.
-#   4. Moves the package to dist/, writes a SHA-256 file, and produces a
-#      detached ASCII-armored GPG signature — same env conventions as the
-#      distro's sign-iso.sh (AELUM_GPG_KEY; optional AELUM_GPG_PRIVATE_KEY_B64
-#      + GPG_PASSPHRASE for headless signing). --no-sign skips signing for a
-#      quick install test.
-#   5. Verifies the checksum and signature before returning.
+#   4. Moves the package to dist/, writes a SHA-256 file, and produces
+#      detached ASCII-armored GPG signatures for both the package and its
+#      checksum — same env conventions as the distro's sign-iso.sh
+#      (AELUM_GPG_KEY; optional AELUM_GPG_PRIVATE_KEY_B64 + GPG_PASSPHRASE for
+#      headless signing). --no-sign skips signing for a quick install test.
+#   5. Verifies the checksum and both signatures before returning.
 #
 # The package is published to the [aelum] pacman repository (the release bucket's
 # repo/ prefix) with ../repo/publish-repo.sh, which adds its own binary `.sig`
@@ -123,13 +123,17 @@ if ! $NO_SIGN; then
     if [[ -n "${GPG_PASSPHRASE:-}" ]]; then
         GPG_EXTRA=(--pinentry-mode loopback --passphrase "$GPG_PASSPHRASE")
     fi
+    sign_armored() {
+        gpg --batch --yes --local-user "$AELUM_GPG_KEY" \
+            --armor --detach-sign --digest-algo=SHA512 \
+            "${GPG_EXTRA[@]}" --output "$1.asc" "$1"
+    }
     SIG="$PKGFILE.asc"
     # --yes: the output is a generated artifact; overwrite any stale signature.
-    gpg --batch --yes --local-user "$AELUM_GPG_KEY" \
-        --armor --detach-sign --digest-algo=SHA512 \
-        "${GPG_EXTRA[@]}" \
-        --output "$SIG" "$PKGFILE"
+    sign_armored "$PKGFILE"
     echo "==> Signature: $SIG"
+    sign_armored "$DIST_DIR/$BASE.sha256"
+    echo "==> Checksum signature: $DIST_DIR/$BASE.sha256.asc"
 fi
 
 # ── Verify what we just produced ─────────────────────────────────────────────
@@ -137,6 +141,8 @@ echo "==> Verifying..."
 ( cd "$DIST_DIR" && sha256sum -c "$BASE.sha256" )
 if ! $NO_SIGN; then
     gpg --verify "$PKGFILE.asc" "$PKGFILE" && echo "==> GPG signature: OK"
+    gpg --verify "$DIST_DIR/$BASE.sha256.asc" "$DIST_DIR/$BASE.sha256" \
+        && echo "==> Checksum GPG signature: OK"
 fi
 
 cat <<EOF

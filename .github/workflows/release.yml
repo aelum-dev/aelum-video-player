@@ -1,0 +1,73 @@
+# Verify a published release: the tag must be a GPG-signed annotated tag, and
+# the attached Arch package and checksum must carry valid detached GPG
+# signatures from the Aelum release key. The local bump-version.sh pipeline
+# creates the release (signing keys and R2 credentials never live in Actions);
+# this workflow is the public gate that goes red if an unsigned artifact or
+# tag ever gets published.
+
+name: Verify release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to verify (e.g. v0.1.10)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      # Need the tag object itself (not a shallow commit) to verify its
+      # signature, so fetch full history and tags.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+
+      - name: Verify the tag is a signed annotated tag
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          type="$(git cat-file -t "refs/tags/$TAG" 2>/dev/null || true)"
+          if [ "$type" != "tag" ]; then
+            echo "::error::$TAG is not an annotated tag (got '$type')."
+            exit 1
+          fi
+          # The tag is signed by the maintainer's GitHub GPG key.
+          curl -fsSL https://github.com/aelum-dev.gpg | gpg --batch --import
+          git verify-tag "$TAG"
+
+      - name: Verify the signed release artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          assets="$(mktemp -d)"
+          gh release download "$TAG" -R "$REPO" --dir "$assets"
+          # The release key published with the [aelum] repo is the one that
+          # signed the package and its checksum; publish-repo.sh refreshes it.
+          curl -fsSL https://cdn.aelum.dev/repo/aelum.gpg | gpg --batch --import
+          pkgs=("$assets"/*.pkg.tar.zst)
+          if [ "${#pkgs[@]}" -ne 1 ]; then
+            echo "::error: expected exactly one .pkg.tar.zst asset, found ${#pkgs[@]}."
+            exit 1
+          fi
+          pkg="${pkgs[0]}"
+          (cd "$assets" && sha256sum -c "$(basename "$pkg").sha256")
+          for sig in "$pkg.asc" "$pkg.sha256.asc"; do
+            if [ ! -f "$sig" ]; then
+              echo "::error: missing signature $(basename "$sig")."
+              exit 1
+            fi
+            gpg --verify "$sig" "${sig%.asc}"
+          done
