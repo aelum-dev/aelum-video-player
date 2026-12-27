@@ -1,9 +1,8 @@
 //! i18n: locale selection and the message catalogs.
 //!
-//! Mirrors the installer frontend's i18n (`distro/installer/frontend/src/lib/i18n`),
-//! so both halves of the desktop speak the same locale contract: flat dotted
-//! keys, `{placeholder}` interpolation, and the same fallback chain — active
-//! locale → en-US → the key itself. Catalogs are JSON files in
+//! Mirrors the installer frontend's i18n, so both halves of the desktop speak
+//! the same locale contract: flat dotted keys, `{placeholder}` interpolation,
+//! and the same fallback chain — active locale → en-US → the key itself. Catalogs are JSON files in
 //! `data/translations/`, embedded at compile time (the same pattern as
 //! `data/style.css` in `theme.rs`), so the packaged binary carries them and
 //! needs no data directory.
@@ -30,9 +29,8 @@ use std::sync::OnceLock;
 /// environment lands on.
 const FALLBACK: &str = "en-US";
 
-/// The locales the UI is expected to support — the installer's language list
-/// (`distro/installer/frontend/src/translations`), BCP-47 codes keyed the
-/// same way the installer keys its JSON files.
+/// The locales the UI is expected to support — the installer's language list,
+/// BCP-47 codes keyed the same way the installer keys its JSON files.
 const SUPPORTED_LOCALES: &[&str] = &[
     "ar-SA", "bg-BG", "ca-ES", "de-DE", "el-GR", "en-US", "eo", "es-ES", "fa-IR", "fi-FI",
     "fr-FR", "he-IL", "hu-HU", "id-ID", "it-IT", "ja-JP", "ko-KR", "nb-NO", "nl-NL", "pl-PL",

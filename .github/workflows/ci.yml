@@ -92,7 +92,7 @@ jobs:
         run: |
           useradd -m builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
-          runuser -u builder -- env HOME=/home/builder ./scripts/build-pkg.sh --no-sign
+          runuser -u builder -- env HOME="$(getent passwd builder | cut -d: -f6)" ./scripts/build-pkg.sh --no-sign
 
       - name: Upload the package
         uses: actions/upload-artifact@v7

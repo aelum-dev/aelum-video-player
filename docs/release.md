@@ -116,11 +116,11 @@ sudo pacman-key --lsign-key <RELEASE_KEY_FINGERPRINT>
 The release key is trusted in two places that must move together: the public
 key published at `cdn.aelum.dev/repo/aelum.gpg` (which `publish-repo.sh`
 refreshes from `AELUM_GPG_KEY` on every publish) and the keyring baked into
-new installs/ISOs (`live-iso`, the installer, and the website WKD copy).
+new install media / the published WKD public key.
 
-If you rotate keys, update the trust in the installer/live-iso/website first.
-Existing installs that only trust the previous key will reject a database
-signed by the new one until they trust it:
+If you rotate keys, update that trust first. Existing installs that only trust
+the previous key will reject a database signed by the new one until they trust
+it:
 
 ```bash
 curl -O https://cdn.aelum.dev/repo/aelum.gpg
