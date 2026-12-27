@@ -29,6 +29,13 @@
     <binary>video-player</binary>
   </provides>
   <releases>
+    <release version="0.1.11" date="2026-12-27">
+      <description>
+        <ul>
+          <li>Update project and bugtracker links for the renamed repository.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.10" date="2026-12-27">
       <description>
         <ul>
