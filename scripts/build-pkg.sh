@@ -70,7 +70,15 @@ echo "==> Source tarball: $TARBALL"
 
 # ── makepkg ──────────────────────────────────────────────────────────────────
 echo "==> Building $PKG_NAME-$PKG_VER with makepkg..."
-(cd "$PKG_DIR" && makepkg -f)
+# rustup installs cargo/rustc outside pacman, so makepkg's dependency check
+# rejects a usable toolchain when the pacman `rust` package is absent; skip only
+# that check in that case (the compiler still has to be on PATH to build).
+MAKEPKG_ARGS=(-f)
+if command -v cargo >/dev/null 2>&1 && command -v rustc >/dev/null 2>&1 \
+    && ! pacman -Q rust >/dev/null 2>&1; then
+    MAKEPKG_ARGS+=(--nodeps)
+fi
+(cd "$PKG_DIR" && makepkg "${MAKEPKG_ARGS[@]}")
 
 # The main package: the name is followed by the version (a digit), which
 # keeps any stray subpackage out of the pick.
