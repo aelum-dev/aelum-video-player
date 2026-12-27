@@ -29,6 +29,14 @@
     <binary>video-player</binary>
   </provides>
   <releases>
+    <release version="0.1.10" date="2026-12-27">
+      <description>
+        <ul>
+          <li>New flat Fluent app icon with a white screen-and-play glyph, replacing the old monitor artwork.</li>
+          <li>Ships all nine Fluent accent-colour icon variants (blue, green, grey, orange, pink, purple, red, teal, yellow) so the launcher follows the active Fluent theme.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.9" date="2026-11-20">
       <description>
         <ul>
