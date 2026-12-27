@@ -16,7 +16,7 @@
 #   5. Verifies the checksum and both signatures before returning.
 #
 # The package is published to the [aelum] pacman repository (the release bucket's
-# repo/ prefix) with ../repo/publish-repo.sh, which adds its own binary `.sig`
+# repo/ prefix) by scripts/publish-repo.sh, which adds its own binary `.sig`
 # for pacman's SigLevel checks; the `.asc` here stays the human-verification
 # convention, matching the release assets.
 #
@@ -147,7 +147,7 @@ fi
 
 cat <<EOF
 
-Install (after ../repo/publish-repo.sh, on any system with the [aelum] repo):
+Install (after scripts/publish-repo.sh, on any system with the [aelum] repo):
 
     sudo pacman -Sy && sudo pacman -S ${PKG_NAME}
 

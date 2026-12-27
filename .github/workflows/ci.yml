@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Install the stack (the packages from the Dockerfile)
-        run: pacman -Syu --noconfirm --needed rust pkgconf gtk4 libadwaita mpv libglvnd
+        run: pacman -Syu --noconfirm --needed rust pkgconf gtk4 libadwaita mpv libglvnd gnupg zstd
 
       - name: Cache crates.io downloads
         uses: actions/cache@v6
@@ -65,6 +65,11 @@ jobs:
       - name: Test
         run: cargo test --workspace
 
+      # Offline fixture for the built-in pacman repository publisher: add,
+      # replace, refuse downgrade, multi-package merge and signatures.
+      - name: Test repository publisher
+        run: ./scripts/test-publish-repo.sh
+
   # ── package: the Arch package build-pkg.sh produces ─────────────────────────
   package:
     runs-on: ubuntu-latest
@@ -77,7 +82,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Install makepkg and the build stack
-        run: pacman -Syu --noconfirm --needed base-devel rust pkgconf gtk4 libadwaita mpv libglvnd
+        run: pacman -Syu --noconfirm --needed base-devel rust pkgconf gtk4 libadwaita mpv libglvnd gnupg zstd
 
       # makepkg refuses to run as root, and a container job runs as root — the
       # same resolution the docker repo's build-iso.sh uses: a dedicated user

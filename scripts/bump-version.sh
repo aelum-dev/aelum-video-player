@@ -26,12 +26,12 @@
 # The GitHub release is created only after that publish succeeds, and before
 # the old package is deleted, so a failure leaves the old artifact reachable.
 # (The DBs are not edge-cached — cf-cache-status: DYNAMIC, measured 2026-11-18,
-# see repo/REPO.md — so the only stale pointer left is a client that has not
+# see docs/release.md — so the only stale pointer left is a client that has not
 # synced since, and both -Syu and the app's Update press sync first.)
 #
-# Prerequisites for publishing: a `../repo` checkout with its release.env (R2
-# credentials + AELUM_GPG_KEY for signing), this repo's release.env for package
-# signing, and an authenticated `gh` CLI for the GitHub release.
+# Prerequisites for publishing: release.env in this repo (R2 credentials +
+# AELUM_GPG_KEY/GPG_PASSPHRASE), `gh` authenticated for the GitHub release,
+# and `rclone` for pruning the superseded R2 package.
 #
 # Usage:
 #   ./scripts/bump-version.sh 0.1.2                     # full release
@@ -54,7 +54,6 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-REPO_DIR="$ROOT_DIR/../repo"
 METAINFO="$ROOT_DIR/player-ui/data/aelum.videoplayer.Player.metainfo.xml"
 
 NEW_VER=""
@@ -109,8 +108,12 @@ fi
 if ! $NO_PUSH && ! $NO_PUBLISH; then
     command -v gh >/dev/null 2>&1 || { echo "Error: gh not found — needed for the GitHub release." >&2; exit 1; }
     gh auth status >/dev/null 2>&1 || { echo "Error: gh is not authenticated — run 'gh auth login'." >&2; exit 1; }
-    [[ -x "$REPO_DIR/publish-repo.sh" ]] \
-        || { echo "Error: $REPO_DIR/publish-repo.sh not found — clone aelum-dev/repo next to this repo." >&2; exit 1; }
+    command -v rclone >/dev/null 2>&1 || { echo "Error: rclone not found — needed for repo publish and R2 cleanup." >&2; exit 1; }
+    [[ -x "$SCRIPT_DIR/publish-repo.sh" ]] \
+        || { echo "Error: $SCRIPT_DIR/publish-repo.sh is missing." >&2; exit 1; }
+    for var in R2_ACCOUNT_ID R2_ACCESS_KEY R2_SECRET_KEY; do
+        [[ -n "${!var:-}" ]] || { echo "Error: $var is not set — fill release.env (see docs/release.md)." >&2; exit 1; }
+    done
 fi
 
 CARGO_TOML="$ROOT_DIR/Cargo.toml"
@@ -237,7 +240,7 @@ if $NO_PUSH || $NO_PUBLISH; then
 fi
 
 # ── Publish to the [aelum] repo ──────────────────────────────────────────────
-"$REPO_DIR/publish-repo.sh" "$PKG"
+"$SCRIPT_DIR/publish-repo.sh" "$PKG"
 
 # ── GitHub release with the signed artifacts ─────────────────────────────────
 echo "==> Creating GitHub release $TAG..."
@@ -262,10 +265,7 @@ echo "==> GitHub release: $RELEASE_URL"
 REPO_ARCH="${REPO_ARCH:-x86_64}"
 if $KEEP_OLD; then
     echo "==> --keep-old: leaving ${OLD_PKG_NAME}-${CUR_VER}-${OLD_PKGREL} on R2."
-elif [[ ! -f "$REPO_DIR/release.env" ]]; then
-    echo "Warning: $REPO_DIR/release.env not found — cannot delete the old package." >&2
 else
-    set -a; . "$REPO_DIR/release.env"; set +a
     RCLONE_CONF="$(mktemp)"
     cat > "$RCLONE_CONF" <<EOF
 [r2]

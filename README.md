@@ -97,21 +97,27 @@ or from the `[aelum]` repository with `sudo pacman -Syu && sudo pacman -S aelum-
 
 ## Release
 
+Everything for a signed release lives in this repo — there is no sibling
+repository to clone; the only local file is the gitignored `release.env`. See
+[`docs/release.md`](docs/release.md) for the full runbook.
+
 ```bash
+cp release.env.example release.env   # signing key + R2 credentials, see file
 ./scripts/bump-version.sh 0.1.10 --changes "What changed" [--changes "…"]
 ```
 
-One command cuts a full signed release: bumps `Cargo.toml`, `Cargo.lock`, `packaging/PKGBUILD` and
-the AppStream metainfo release list; gates on `cargo test` and zero-warning `cargo clippy`; makes a
-GPG-signed release commit and signed annotated tag `v<ver>`; pushes both; builds and GPG-signs the
-Arch package and its checksum; publishes to the `[aelum]` repository; attaches the signed artifacts
-to the GitHub release; and deletes the superseded package from R2 only after the new repository
-database verifies.
+One command cuts a full GPG-signed release: bumps `Cargo.toml`, `Cargo.lock`,
+`packaging/PKGBUILD` and the AppStream metainfo release list; gates on
+`cargo test` and zero-warning `cargo clippy`; makes a GPG-signed release commit
+and signed annotated tag `v<ver>`; pushes both; builds and GPG-signs the Arch
+package and checksum; publishes to the `[aelum]` repository with the built-in
+`publish-repo.sh`; attaches the signed artifacts to the GitHub release; and
+deletes the superseded package from R2 only after the new repository database
+verifies.
 
-Publishing needs `../repo` checked out with its `release.env` (R2 credentials + release signing
-key), this repo's `release.env` for package signing, an authenticated `gh` CLI, and a git GPG
-signing key (`user.signingkey`). `--no-push` and `--no-publish` are rehearsal stops; `--keep-old`
-leaves the previous package on R2.
+Publishing needs a filled `release.env` (release signing key + R2 credentials),
+an authenticated `gh` CLI, and `rclone`; `--no-push` and `--no-publish` are
+rehearsal stops, and `--keep-old` leaves the previous package on R2.
 
 ## Your mpv configuration
 
@@ -130,8 +136,8 @@ player-core/    engine seam (the PlaybackEngine trait over mpv-engine), the play
 player-video/   the GLArea render sink; gllink.rs loads the GL symbols by hand (pure FFI)
 player-ui/      the only crate that knows libadwaita: main.rs, ui/, theme.rs, i18n.rs, data/
 packaging/      PKGBUILD for the Arch package
-scripts/        build-pkg.sh, bump-version.sh (signed release pipeline)
-docs/           api-notes.md — API facts that cost real debugging time
+scripts/        build-pkg.sh, publish-repo.sh, bump-version.sh (signed release pipeline)
+docs/           api-notes.md — API facts that cost real debugging time; release.md
 ```
 
 - [`AGENTS.md`](AGENTS.md) — working notes: the layout, the rules, the pinned stack and the

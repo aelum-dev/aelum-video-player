@@ -86,7 +86,8 @@ cargo run -p player-ui -- some-video.mkv   # GUI with a file, for manual playbac
 python3 scripts/uitest/pxstats.py /tmp/videoplayer/out.ppm X Y W H  # objective read of a rect
 ./scripts/uitest/build/uiclick X Y N       # move the real cursor, N left clicks
 ./scripts/build-pkg.sh                     # Arch .pkg.tar.zst + sha256 + GPG signatures → dist/
-../repo/publish-repo.sh                    # publish the newest dist/ package to the [aelum] repo
+./scripts/publish-repo.sh                  # publish the newest dist/ package to the [aelum] repo
+./scripts/test-publish-repo.sh             # offline repo-publisher fixture (no root/network/R2)
 ./scripts/bump-version.sh <ver>            # full signed release: commit, tag, package, repo, GitHub
 ```
 
