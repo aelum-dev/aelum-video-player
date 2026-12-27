@@ -46,6 +46,43 @@ package() {
         "$pkgdir/usr/share/applications/aelum.videoplayer.Player.desktop"
     install -Dm644 player-ui/data/aelum.videoplayer.Player.svg \
         "$pkgdir/usr/share/icons/hicolor/scalable/apps/aelum.videoplayer.Player.svg"
+    # The Fluent icon theme recolours app icons per folder-accent theme (the
+    # same way its own file-manager/Nautilus icon is shipped). Drop the
+    # matching player variant into each installed Fluent theme's apps/ dir so
+    # the launcher follows whichever colour the desktop theme engine picks:
+    # the plain blue base lives in .Fluent-base (Fluent, Fluent-dark and
+    # Fluent-light symlink their scalable/ to it), and each colour theme's
+    # dark/light variants symlink to Fluent-<colour>/scalable.
+    for color in blue green grey orange pink purple red teal yellow; do
+        if [[ "$color" == blue ]]; then
+            theme=".Fluent-base"
+        else
+            theme="Fluent-$color"
+        fi
+        install -Dm644 "player-ui/data/fluent/$color.svg" \
+            "$pkgdir/usr/share/icons/$theme/scalable/apps/aelum.videoplayer.Player.svg"
+    done
     install -Dm644 player-ui/data/aelum.videoplayer.Player.metainfo.xml \
         "$pkgdir/usr/share/metainfo/aelum.videoplayer.Player.metainfo.xml"
+}
+
+# Fluent ships prebuilt icon-theme.cache files and GTK4 reads those instead of
+# rescanning, so the variant caches must be rebuilt after our icons land.
+_update_icon_caches() {
+    for dir in /usr/share/icons/Fluent /usr/share/icons/Fluent-* /usr/share/icons/hicolor; do
+        [[ -f "$dir/index.theme" ]] || continue
+        gtk-update-icon-cache -q -f -t "$dir" 2>/dev/null || true
+    done
+}
+
+post_install() {
+    _update_icon_caches
+}
+
+post_upgrade() {
+    _update_icon_caches
+}
+
+post_remove() {
+    _update_icon_caches
 }

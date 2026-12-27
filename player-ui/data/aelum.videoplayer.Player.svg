@@ -1,42 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
-  <!-- Screen-and-play app icon, one of a two-icon set shared with the package
-       manager (same grid, same palette). 512 pt artboard, the monitor scaled
-       up to fill it: centred on x = 256, top y = 66, baseline y = 446, no
-       ground shadow.
-       Shell #c6a3d2 → #9e6ca6, screen #7b4c86 → #45294f, glyph #ddcbe4 →
-       #c6b0ce, stand #472b51. Gradients only — no filters, no bitmap.
-       Fills are the export's CSS classes; width/height are added so the file
-       carries an intrinsic size like every other hicolor icon. -->
-  <defs>
-    <style>
-      .cls-1{fill:#472b51}
-      .cls-2{fill:url(#linear-gradient-1)}
-      .cls-3{fill:url(#linear-gradient-2)}
-      .cls-4{fill:url(#linear-gradient-3)}
-    </style>
-    <linearGradient id="linear-gradient-1" x1="256" y1="65.951" x2="256" y2="394.351" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#c6a3d2"/>
-      <stop offset="0.5" stop-color="#b288bc"/>
-      <stop offset="1" stop-color="#9e6ca6"/>
-    </linearGradient>
-    <linearGradient id="linear-gradient-2" x1="256" y1="86.513" x2="256" y2="373.789" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#7b4c86"/>
-      <stop offset="0.5" stop-color="#603a6a"/>
-      <stop offset="1" stop-color="#45294f"/>
-    </linearGradient>
-    <linearGradient id="linear-gradient-3" x1="256" y1="161.358" x2="256" y2="294.48" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ddcbe4"/>
-      <stop offset="0.5" stop-color="#d2bed9"/>
-      <stop offset="1" stop-color="#c6b0ce"/>
-    </linearGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Flat Fluent-style screen-and-play app icon: solid purple tile (#8c5797,
+       the midpoint of the installer icon's #9e6ca6 → #7b4c86 ramp) on Fluent's
+       14.287/16.933 tile grid scaled to 512 (432 pt tile, 40 pt inset, r = 96),
+       with a white line-and-fill glyph. Flat fills only — no gradients,
+       filters, or bitmap. width/height carry an intrinsic hicolor size. -->
   <title>media-player</title>
-  <g id="Layer_1" data-name="Layer 1">
-    <path id="Stand_foot" data-name="Stand foot" d="M134.98 446.049 L134.98 432.977 C134.98 429.164 138.07 426.074 141.883 426.074 L369.53 426.074 C373.342 426.074 376.433 429.164 376.433 432.977 L376.433 446.049 Z" class="cls-1"/>
-    <rect id="Stand_neck" data-name="Stand neck" x="211.352" y="394.351" width="89.884" height="31.723" class="cls-1"/>
-    <path id="Bezel" d="M44.509 65.951 L467.491 65.951 C480.47 65.951 490.99 76.472 490.99 89.451 L490.99 370.852 C490.99 383.83 480.47 394.351 467.491 394.351 L44.509 394.351 C31.53 394.351 21.01 383.83 21.01 370.852 L21.01 89.451 C21.01 76.472 31.53 65.951 44.509 65.951 Z" class="cls-2"/>
-    <path id="Screen" d="M50.971 86.513 L461.029 86.513 C466.22 86.513 470.429 90.722 470.429 95.913 L470.429 364.389 C470.429 369.58 466.22 373.789 461.029 373.789 L50.971 373.789 C45.78 373.789 41.571 369.58 41.571 364.389 L41.571 95.913 C41.571 90.722 45.78 86.513 50.971 86.513 Z" class="cls-3"/>
-    <path id="Play" d="M213.114 170.798 C213.114 166.666 217.641 164.132 221.164 166.29 L313.669 222.972 C317.024 225.027 317.039 229.895 313.697 231.971 L221.192 289.459 C217.671 291.648 213.114 289.116 213.114 284.968 Z" class="cls-4"/>
-  </g>
+  <rect x="40" y="40" width="432" height="432" rx="96" ry="96" fill="#8c5797"/>
+  <rect x="112" y="146" width="288" height="220" rx="48" ry="48" fill="none" stroke="#ffffff" stroke-width="28"/>
+  <path d="M 222.93 202.12 Q 208.00 194.00 208.00 211.00 L 208.00 301.00 Q 208.00 318.00 222.93 309.88 L 307.07 264.12 Q 322.00 256.00 307.07 247.88 Z" fill="#ffffff"/>
 </svg>
