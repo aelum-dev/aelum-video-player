@@ -18,7 +18,6 @@
   "menu.label": "Trình đơn",
   "menu.open": "Mở phương tiện…",
   "menu.quit": "Thoát",
-  "toast.dndExtra": "Đang phát tệp đầu tiên trong số {count} tệp đã thả (chưa có danh sách phát)",
   "toast.noGl": "Không khởi động được bề mặt video: không có ngữ cảnh kết xuất GL (xem nhật ký)",
   "toast.openFailed": "Không thể mở {path}: {error}",
   "toast.playbackFailed": "Phát lại thất bại: {error}"

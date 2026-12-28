@@ -18,7 +18,6 @@
   "menu.label": "Menú",
   "menu.open": "Obre suports…",
   "menu.quit": "Surt",
-  "toast.dndExtra": "Es reprodueix el primer dels {count} fitxers deixats anar (encara no hi ha llista de reproducció)",
   "toast.noGl": "No s'ha pogut iniciar la superfície de vídeo: cap context de renderització GL (consulteu el registre)",
   "toast.openFailed": "No s'ha pogut obrir {path}: {error}",
   "toast.playbackFailed": "La reproducció ha fallat: {error}"

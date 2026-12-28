@@ -70,22 +70,15 @@ pub(super) fn attach(
     window.add_controller(drop);
 }
 
-/// Open the files carried by a drop: the first one plays, the rest are
-/// reported (there is no playlist yet). Returns whether the drop was handled.
+/// Open the files carried by a drop as a playlist: the first one plays and
+/// the rest follow it. Returns whether the drop was handled.
 fn open_dropped(shared: &Shared, controls: &Controls, files: &[gtk::gio::File]) -> bool {
-    let Some(first) = files.first() else {
+    if files.is_empty() {
         return false;
-    };
-    let source = crate::source_of(first);
-    tracing::info!(%source, count = files.len(), "dropped files");
-    crate::open_source(shared, &source, 0.0);
-    if files.len() > 1 {
-        let count = files.len().to_string();
-        crate::toast(
-            shared,
-            &crate::i18n::t_fmt("toast.dndExtra", &[("count", &count)]),
-        );
     }
+    let sources: Vec<String> = files.iter().map(crate::source_of).collect();
+    tracing::info!(count = files.len(), "dropped files");
+    crate::open_sources(shared, &sources, 0.0);
     // A DND drag delivers no motion events, so the idle timer may have hidden
     // the controls while the drop was in flight.
     controls.poke();

@@ -18,7 +18,6 @@
   "menu.label": "Menü",
   "menu.open": "Medya Aç…",
   "menu.quit": "Çık",
-  "toast.dndExtra": "Bırakılan {count} dosyanın ilki oynatılıyor (henüz çalma listesi yok)",
   "toast.noGl": "Video yüzeyi başlatılamadı: GL işleme bağlamı yok (günlüğe bakın)",
   "toast.openFailed": "{path} açılamadı: {error}",
   "toast.playbackFailed": "Oynatma başarısız: {error}"

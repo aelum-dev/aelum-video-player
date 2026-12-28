@@ -18,7 +18,6 @@
   "menu.label": "Menu",
   "menu.open": "Ouvrir un média…",
   "menu.quit": "Quitter",
-  "toast.dndExtra": "Lecture du premier des {count} fichiers déposés (pas encore de liste de lecture)",
   "toast.noGl": "Échec du démarrage de la surface vidéo : aucun contexte de rendu GL (voir le journal)",
   "toast.openFailed": "Impossible d’ouvrir {path} : {error}",
   "toast.playbackFailed": "Échec de la lecture : {error}"

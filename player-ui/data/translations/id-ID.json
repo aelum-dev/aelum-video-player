@@ -18,7 +18,6 @@
   "menu.label": "Menu",
   "menu.open": "Buka media…",
   "menu.quit": "Keluar",
-  "toast.dndExtra": "Memutar berkas pertama dari {count} berkas yang dijatuhkan (belum ada daftar putar)",
   "toast.noGl": "Permukaan video gagal dimulai: tidak ada konteks render GL (lihat log)",
   "toast.openFailed": "Tidak dapat membuka {path}: {error}",
   "toast.playbackFailed": "Pemutaran gagal: {error}"

@@ -18,7 +18,6 @@
   "menu.label": "Menú",
   "menu.open": "Abrir medios…",
   "menu.quit": "Salir",
-  "toast.dndExtra": "Reproduciendo el primero de los {count} archivos soltados (todavía no hay lista de reproducción)",
   "toast.noGl": "No se pudo iniciar la superficie de vídeo: no hay contexto de renderizado GL (consulte el registro)",
   "toast.openFailed": "No se pudo abrir {path}: {error}",
   "toast.playbackFailed": "Error de reproducción: {error}"

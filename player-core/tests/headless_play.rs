@@ -192,6 +192,98 @@ fn one_file_opens_a_directory_playlist_that_steps_forward_and_back() {
     );
 }
 
+/// Several files opened at once become exactly that playlist, not the whole
+/// directory: the explicit load keeps `autocreate-playlist` off until the
+/// first file is in, appends the rest after it, then restores the user's
+/// directory-autoload setting.
+#[test]
+fn explicit_playlist_is_the_named_files_and_skips_directory_autoload() {
+    let dir = Scratch::new("explicit-playlist");
+    for name in ["a.wav", "b.wav", "c.wav", "d.wav"] {
+        write_silent_wav(&dir.join(name));
+    }
+    let engine = MpvEngine::silent().expect("engine init");
+    engine
+        .inner()
+        .set_property("autocreate-playlist", "same")
+        .expect("autocreate option");
+    engine
+        .inner()
+        .set_property("directory-mode", "ignore")
+        .expect("directory-mode option");
+
+    let picked = vec![
+        dir.join("a.wav").to_string_lossy().into_owned(),
+        dir.join("c.wav").to_string_lossy().into_owned(),
+    ];
+    engine.open_playlist(&picked, false).expect("open playlist");
+
+    let deadline = Instant::now() + Duration::from_secs(10);
+    let mut loaded = false;
+    while Instant::now() < deadline && !loaded {
+        for event in engine.pump_events() {
+            match event {
+                PlayerEvent::Loaded => loaded = true,
+                PlayerEvent::Failed { message, .. } => panic!("playback failed: {message}"),
+                _ => {}
+            }
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    assert!(loaded, "the first playlist file never reported Loaded");
+
+    let count = || engine.inner().get_property::<i64>("playlist-count").unwrap_or(0);
+    while Instant::now() < deadline && count() < 2 {
+        engine.pump_events();
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(count(), 2, "the playlist must hold exactly the named files");
+    assert_eq!(
+        engine
+            .inner()
+            .get_property::<String>("autocreate-playlist")
+            .ok()
+            .as_deref(),
+        Some("same"),
+        "directory autoload must be restored after the explicit playlist loads"
+    );
+
+    engine.playlist_step(1).expect("next");
+    let path = loop {
+        let mut found = None;
+        for event in engine.pump_events() {
+            if let PlayerEvent::Property {
+                name,
+                value: PropertyValue::Str(v),
+            } = event
+                && name == "path"
+                && v.ends_with("c.wav")
+            {
+                found = Some(v);
+            }
+        }
+        if let Some(v) = found {
+            break v;
+        }
+        if Instant::now() >= deadline {
+            panic!("next did not land on the second picked file");
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    };
+    assert!(path.ends_with("c.wav"));
+    assert_eq!(
+        engine.inner().get_property::<i64>("playlist-pos").unwrap_or(-1),
+        1,
+        "the second picked file is entry two, not a directory sibling"
+    );
+    let _ = engine.playlist_step(1);
+    assert_eq!(
+        engine.inner().get_property::<i64>("playlist-pos").unwrap_or(-1),
+        1,
+        "a step past the explicit playlist's end must stay on it"
+    );
+}
+
 /// The directory-playlist options are app *defaults*, not overrides: set
 /// pre-init, an explicit line in the user's mpv.conf wins (the config is
 /// applied during `mpv_initialize`, after pre-init properties). Pinned so

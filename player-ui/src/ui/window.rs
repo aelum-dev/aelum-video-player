@@ -244,12 +244,13 @@ fn build_playbar(shared: &Shared) -> (gtk::Box, PlayBar) {
     speed_box.append(&speed_row);
     speed_button.set_popover(Some(&gtk::Popover::builder().child(&speed_box).build()));
 
-    // Pin the window on top (a Hyprland window state — see the `hyprland`
-    // module). It sits with the fullscreen button because both are window-mode
-    // controls: the player as a picture-in-picture while another window is the
-    // work. A ToggleButton because `app.pin` carries a boolean state — GTK keeps
-    // the button's checked state in step with the action, and the theme draws it;
-    // `.aelum-pin` is the hook style.css gives it the accent on.
+    // Pin the window on top (an Aelum compositor window state — see the
+    // `compositor` module). It sits with the fullscreen button because both are
+    // window-mode controls: the player as a picture-in-picture while another
+    // window is the work. A ToggleButton because `app.pin` carries a boolean
+    // state — GTK keeps the button's checked state in step with the action, and
+    // the theme draws it; `.aelum-pin` is the hook style.css gives it the accent
+    // on.
     let pin = gtk::ToggleButton::builder()
         .icon_name("lock-symbolic")
         .action_name("app.pin")

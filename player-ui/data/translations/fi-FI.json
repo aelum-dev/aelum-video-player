@@ -18,7 +18,6 @@
   "menu.label": "Valikko",
   "menu.open": "Avaa media…",
   "menu.quit": "Lopeta",
-  "toast.dndExtra": "Toistetaan ensimmäinen {count}:sta pudotetusta tiedostosta (soittolistaa ei vielä ole)",
   "toast.noGl": "Videopintaa ei voitu käynnistää: ei GL-piirtokontekstia (katso loki)",
   "toast.openFailed": "Tiedostoa {path} ei voitu avata: {error}",
   "toast.playbackFailed": "Toisto epäonnistui: {error}"

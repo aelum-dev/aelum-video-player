@@ -18,7 +18,6 @@
   "menu.label": "Menù",
   "menu.open": "Apri supporti…",
   "menu.quit": "Esci",
-  "toast.dndExtra": "Riproduzione del primo dei {count} file rilasciati (elenco di riproduzione non ancora disponibile)",
   "toast.noGl": "Impossibile avviare la superficie video: nessun contesto di rendering GL (vedere il log)",
   "toast.openFailed": "Impossibile aprire {path}: {error}",
   "toast.playbackFailed": "Riproduzione non riuscita: {error}"

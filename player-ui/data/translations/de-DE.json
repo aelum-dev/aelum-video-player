@@ -18,7 +18,6 @@
   "menu.label": "Menü",
   "menu.open": "Medien öffnen…",
   "menu.quit": "Beenden",
-  "toast.dndExtra": "Die erste von {count} abgelegten Dateien wird wiedergegeben (noch keine Wiedergabeliste)",
   "toast.noGl": "Videofläche konnte nicht gestartet werden: kein GL-Renderkontext (siehe Protokoll)",
   "toast.openFailed": "{path} konnte nicht geöffnet werden: {error}",
   "toast.playbackFailed": "Wiedergabe fehlgeschlagen: {error}"

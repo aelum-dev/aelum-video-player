@@ -18,7 +18,6 @@
   "menu.label": "Menu",
   "menu.open": "Media openen…",
   "menu.quit": "Afsluiten",
-  "toast.dndExtra": "Speelt het eerste van de {count} losgelaten bestanden af (nog geen afspeellijst)",
   "toast.noGl": "Videovlak kon niet worden gestart: geen GL-rendercontext (zie logboek)",
   "toast.openFailed": "Kan {path} niet openen: {error}",
   "toast.playbackFailed": "Afspelen mislukt: {error}"

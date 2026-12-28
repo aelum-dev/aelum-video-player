@@ -18,7 +18,6 @@
   "menu.label": "菜单",
   "menu.open": "打开媒体…",
   "menu.quit": "退出",
-  "toast.dndExtra": "正在播放拖放的 {count} 个文件中的第一个（尚无播放列表）",
   "toast.noGl": "视频表面启动失败：没有 GL 渲染上下文（见日志）",
   "toast.openFailed": "无法打开 {path}：{error}",
   "toast.playbackFailed": "播放失败：{error}"

@@ -352,7 +352,6 @@ mod tests {
             "menu.label",
             "menu.open",
             "menu.quit",
-            "toast.dndExtra",
             "toast.noGl",
             "toast.openFailed",
             "toast.playbackFailed",

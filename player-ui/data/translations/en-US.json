@@ -18,7 +18,6 @@
   "menu.label": "Menu",
   "menu.open": "Open media…",
   "menu.quit": "Quit",
-  "toast.dndExtra": "Playing the first of {count} dropped files (no playlist yet)",
   "toast.noGl": "Video surface failed to start: no GL render context (see log)",
   "toast.openFailed": "Could not open {path}: {error}",
   "toast.playbackFailed": "Playback failed: {error}"

@@ -14,8 +14,8 @@
 //! engine crosses threads (`Arc<dyn PlaybackEngine>`, mpv's render/event
 //! threads).
 
+mod compositor;
 mod format;
-mod hyprland;
 mod i18n;
 mod theme;
 mod ui;
@@ -152,9 +152,8 @@ fn main() -> gtk::glib::ExitCode {
             // paused" exception: the single-instance application cannot tell a
             // cold start from a file handed to an already-running player, so
             // any such rule would apply at random.
-            for file in files {
-                open_source(&shared, &source_of(file), 0.0);
-            }
+            let sources: Vec<String> = files.iter().map(source_of).collect();
+            open_sources(&shared, &sources, 0.0);
         }
     });
     // Whatever the exit path (close button, Ctrl+Q, app.quit), leave the
@@ -342,27 +341,26 @@ fn setup_actions(app: &adw::Application, shared: &Shared) {
     });
     app.add_action(&fullscreen);
 
-    // Pin the window: the bar's picture-in-picture control, and a Hyprland window
-    // state rather than a GTK property (see `hyprland`). The action stays
-    // parameterless on purpose: a widget bound to a boolean-*stateful* action is
-    // refused by GTK ("parameter type b, target type NULL") and comes up
-    // insensitive. The state we show is our mirror of the compositor's, kept in
-    // step by the watcher, and `set_pin_state` is the only thing that lights the
-    // button.
+    // Pin the window: the bar's picture-in-picture control, and an Aelum
+    // compositor window state rather than a GTK property (see `compositor`).
+    // The action stays parameterless on purpose: a widget bound to a
+    // boolean-*stateful* action is refused by GTK ("parameter type b, target
+    // type NULL") and comes up insensitive. The state we show is our mirror of
+    // the compositor's, kept in step by the watcher, and `set_pin_state` is the
+    // only thing that lights the button.
     let pin = gtk::gio::SimpleAction::new("pin", None);
     pin.connect_activate({
         let shared = shared.clone();
         move |_, _| {
             let want = !shared.pinned.get();
             // The button shows what the compositor has, not what we asked for: a
-            // refused request (a window that does not qualify to be pinned) must
-            // leave it dark.
-            let on = hyprland::set_pin(want).unwrap_or(want);
+            // refused request must leave it dark.
+            let on = compositor::set_pin(want).unwrap_or(want);
             set_pin_state(&shared, on);
         }
     });
     app.add_action(&pin);
-    hyprland::watch_pin_state({
+    compositor::watch_pin_state({
         let shared = shared.clone();
         move |pinned| {
             if shared.pinned.get() != pinned {
@@ -443,27 +441,42 @@ pub(crate) fn source_of(file: &gtk::gio::File) -> String {
     }
 }
 
-/// Load a source and start it playing — naming a file is the request to play
-/// it. `starts_at` is the position to jump to once it has loaded (0 = the
-/// beginning), and the position the last-played record keeps.
+/// Load one source and start it playing — naming a file is the request to
+/// play it. `starts_at` is the position to jump to once it has loaded
+/// (0 = the beginning), and the position the last-played record keeps.
 pub(crate) fn open_source(shared: &Shared, path: &str, starts_at: f64) {
+    open_sources(shared, &[path.to_owned()], starts_at);
+}
+
+/// Open one or several sources: a single file keeps mpv's directory
+/// autoload, while several become an explicit playlist of exactly those
+/// files. `starts_at` applies to the first entry.
+pub(crate) fn open_sources(shared: &Shared, paths: &[String], starts_at: f64) {
+    let Some(first) = paths.first() else {
+        return;
+    };
     let starts_at = starts_at.max(0.0);
-    tracing::info!(path, starts_at, "opening source");
+    tracing::info!(paths = ?paths, starts_at, "opening source");
     {
         let mut state = shared.state.borrow_mut();
-        state.set_source(path);
+        state.set_source(first);
         // Record the play state the engine is about to be told, so the button
         // shows the right shape before mpv's `pause` event arrives.
         state.set_play_state(false);
     }
     // Asking to play is not a no-op: mpv keeps `pause` across file changes, so
     // a title opened after a paused one would otherwise inherit the pause.
-    if let Err(err) = shared.engine.open(path, true) {
-        tracing::error!(%err, path, "open failed");
+    let result = if paths.len() > 1 {
+        shared.engine.open_playlist(paths, true)
+    } else {
+        shared.engine.open(first, true)
+    };
+    if let Err(err) = result {
+        tracing::error!(%err, path = %first, "open failed");
         let error = err.to_string();
         toast(
             shared,
-            &i18n::t_fmt("toast.openFailed", &[("path", path), ("error", &error)]),
+            &i18n::t_fmt("toast.openFailed", &[("path", first), ("error", &error)]),
         );
         return;
     }
@@ -522,7 +535,8 @@ fn toggle_playback(shared: &Shared) {
 
 /// Mirror the compositor's pin state: remember it and light the bar's button.
 /// Called with what we are about to ask for, and again with what the event
-/// watcher measured — so the button never shows a state Hyprland does not have.
+/// watcher measured — so the button never shows a state the compositor does not
+/// have.
 fn set_pin_state(shared: &Shared, on: bool) {
     shared.pinned.set(on);
     if let Some(controls) = shared.controls.borrow().as_ref() {

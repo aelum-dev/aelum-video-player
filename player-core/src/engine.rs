@@ -4,9 +4,10 @@
 //! hand-written FFI or a JSON-RPC subprocess adapter without touching UI
 //! or plugins.
 
-use std::sync::Arc;
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex};
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 pub use mpv_engine::{EndReason, PropertyFormat, PropertyValue};
 
 /// Playback lifecycle events delivered to the UI and plugins.
@@ -48,6 +49,12 @@ pub trait PlaybackEngine: Send + Sync {
     /// front-end's play button is the deliberate start. Either way the play
     /// state is reset — mpv keeps `pause` across file changes.
     fn open(&self, source: &str, autoplay: bool) -> Result<()>;
+    /// Replace the playlist with `sources` and start the first one.
+    ///
+    /// Unlike [`open`](Self::open), the entries are the playlist — the
+    /// directory autoload does not expand it. `autoplay` has the same
+    /// meaning as in `open`.
+    fn open_playlist(&self, sources: &[String], autoplay: bool) -> Result<()>;
     fn set_paused(&self, paused: bool) -> Result<()>;
     fn is_paused(&self) -> bool;
     fn toggle_play(&self) -> Result<()> {
@@ -145,12 +152,24 @@ fn reassert_app_options(engine: &mpv_engine::Engine, vo: &str) -> Result<()> {
 /// `PlaybackEngine` implemented over `mpv-engine`.
 pub struct MpvEngine {
     inner: Arc<mpv_engine::Engine>,
+    playlist_setup: Mutex<PlaylistSetup>,
+}
+
+/// The tail of an explicit playlist load and the directory-autoload setting
+/// it borrows while the first file loads. mpv applies `autocreate-playlist`
+/// at load time, so an explicit multi-file open must keep it off until the
+/// first file is loaded, then append the rest and restore the user's value.
+#[derive(Default)]
+struct PlaylistSetup {
+    restore_autocreate: Option<String>,
+    pending: VecDeque<String>,
 }
 
 impl MpvEngine {
     fn from_engine(engine: mpv_engine::Engine) -> Result<Self> {
         let this = Self {
             inner: Arc::new(engine),
+            playlist_setup: Mutex::new(PlaylistSetup::default()),
         };
         // Standard observations every front-end needs.
         this.inner.observe("time-pos", PropertyFormat::Double)?;
@@ -224,6 +243,49 @@ impl MpvEngine {
         &self.inner
     }
 
+    /// Give the directory-autoload setting back after an explicit playlist
+    /// load (or a failed/cancelled one).
+    fn restore_autocreate(&self, restore: Option<String>) {
+        if let Some(value) = restore
+            && let Err(err) = self.inner.set_property("autocreate-playlist", value.as_str())
+        {
+            tracing::warn!(%err, "could not restore autocreate-playlist");
+        }
+    }
+
+    /// Drop the in-flight explicit-playlist setup and give the directory
+    /// autoload setting back, so the next single-file open auto-plays its
+    /// directory playlist again.
+    fn cancel_playlist_setup(&self) {
+        let (restore, _pending) = {
+            let mut setup = self.playlist_setup.lock().expect("playlist setup lock");
+            (
+                setup.restore_autocreate.take(),
+                std::mem::take(&mut setup.pending),
+            )
+        };
+        self.restore_autocreate(restore);
+    }
+
+    /// The first file of an explicit playlist has loaded: append the rest
+    /// after it (the current entry) while directory autoload is still off,
+    /// then restore the saved setting.
+    fn finish_playlist_setup(&self) {
+        let (restore, pending) = {
+            let mut setup = self.playlist_setup.lock().expect("playlist setup lock");
+            (
+                setup.restore_autocreate.take(),
+                std::mem::take(&mut setup.pending),
+            )
+        };
+        for source in pending {
+            if let Err(err) = self.inner.command("loadfile", &[source.as_str(), "append"]) {
+                tracing::warn!(%err, %source, "could not append playlist entry");
+            }
+        }
+        self.restore_autocreate(restore);
+    }
+
     /// Draw the current video frame into the bound GL framebuffer `fbo`
     /// of size `w`×`h` (physical pixels). Called from the shell's paint
     /// handler with that GL context current.
@@ -235,11 +297,39 @@ impl MpvEngine {
 
 impl PlaybackEngine for MpvEngine {
     fn open(&self, source: &str, autoplay: bool) -> Result<()> {
+        self.cancel_playlist_setup();
         // mpv keeps the `pause` property across file changes, so the state a
         // new title starts in has to be set here rather than left over from
         // the previous one.
         self.inner.set_paused(!autoplay)?;
         self.inner.load_when_ready(source)?;
+        Ok(())
+    }
+
+    fn open_playlist(&self, sources: &[String], autoplay: bool) -> Result<()> {
+        let Some((first, rest)) = sources.split_first() else {
+            bail!("empty playlist");
+        };
+        self.cancel_playlist_setup();
+        let restore = self
+            .inner
+            .get_property::<String>("autocreate-playlist")
+            .ok();
+        if restore.is_some() {
+            self.inner.set_property("autocreate-playlist", "no")?;
+        }
+        let result = (|| -> Result<()> {
+            self.inner.set_paused(!autoplay)?;
+            self.inner.load_when_ready(first)?;
+            Ok(())
+        })();
+        if let Err(err) = result {
+            self.restore_autocreate(restore);
+            return Err(err);
+        }
+        let mut setup = self.playlist_setup.lock().expect("playlist setup lock");
+        setup.restore_autocreate = restore;
+        setup.pending = rest.iter().cloned().collect();
         Ok(())
     }
 
@@ -303,6 +393,7 @@ impl PlaybackEngine for MpvEngine {
     }
 
     fn stop(&self) -> Result<()> {
+        self.cancel_playlist_setup();
         self.inner.stop()?;
         Ok(())
     }
@@ -321,9 +412,22 @@ impl PlaybackEngine for MpvEngine {
     }
 
     fn pump_events(&self) -> Vec<PlayerEvent> {
-        self.inner
-            .pump_events()
-            .into_iter()
+        let raw = self.inner.pump_events();
+        let mut loaded = false;
+        let mut failed = false;
+        for event in &raw {
+            match event {
+                mpv_engine::PlaybackEvent::Loaded => loaded = true,
+                mpv_engine::PlaybackEvent::Failed { .. } => failed = true,
+                _ => {}
+            }
+        }
+        if loaded {
+            self.finish_playlist_setup();
+        } else if failed {
+            self.cancel_playlist_setup();
+        }
+        raw.into_iter()
             .map(|ev| match ev {
                 mpv_engine::PlaybackEvent::Loaded => PlayerEvent::Loaded,
                 mpv_engine::PlaybackEvent::Ended { reason } => PlayerEvent::Ended { reason },

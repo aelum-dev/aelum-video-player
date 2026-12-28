@@ -18,7 +18,6 @@
   "menu.label": "תפריט",
   "menu.open": "פתיחת מדיה…",
   "menu.quit": "יציאה",
-  "toast.dndExtra": "מנגן את הראשון מתוך {count} קבצים ששוחררו (אין עדיין רשימת השמעה)",
   "toast.noGl": "משטח הווידאו לא הצליח להתחיל: אין הקשר רינדול GL (עיין ביומן)",
   "toast.openFailed": "לא ניתן לפתוח את {path}: {error}",
   "toast.playbackFailed": "הניגון נכשל: {error}"

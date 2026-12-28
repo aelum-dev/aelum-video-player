@@ -122,14 +122,13 @@ before trusting a version-specific claim.
   via `AdwDialogExt::present` — the gtk prelude's `PopoverExt::present`
   shadows the name, import `libadwaita::prelude::AdwDialogExt` explicitly.
 
-### Hyprland-side additions (Hyprland 0.57, measured on this box)
-- Dispatchers are Lua: the form is
-  `hyprctl dispatch "hl.dsp.window.pin({ action = \"toggle\" })"` — the old bare
-  names are gone (`hyprctl dispatchers pin` errors with "expected a dispatcher").
-  Toggle-style dispatchers take `{ action = "toggle"|"on"|"off" }` (an empty
-  table means toggle) and an optional `window = "address:0x…"`; without it the
-  target is the active window, which is the right default for a button inside
-  that window. `hyprctl clients -j` reports the result (`pinned`, `floating`).
+### Aelum compositor IPC additions
+- Pin is the compositor's window state, not a GTK property: dispatch
+  `aelum-control dispatch pinwindow <id> on|off` (bare `<id>` toggles above +
+  sticky, i.e. on top and on every workspace). `aelum-control -j clients` reports
+  `id`, `pid` and `pinned` per window; `aelum-control events` streams
+  `window-pin-changed` with `id` and `pinned`. The IPC socket is
+  `$AELUM_SOCKET`, else `$XDG_RUNTIME_DIR/aelum-$WAYLAND_DISPLAY.sock`.
 - Icon names resolve against the **user's** icon theme (Fluent-dark on Aelum),
   with Adwaita as GTK's fallback — so a name is only as good as the theme that
   has it: `lock-symbolic` exists in Fluent and in Breeze but **not** in Adwaita,
