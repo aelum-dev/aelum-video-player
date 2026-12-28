@@ -29,6 +29,15 @@
     <binary>aelum-video-player</binary>
   </provides>
   <releases>
+    <release version="0.1.13" date="2026-12-28">
+      <description>
+        <ul>
+          <li>Floating translucent HUD controls that fade out on idle</li>
+          <li>Frame-by-frame stepping with J and K</li>
+          <li>Project layout cleanup under crates/</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.12" date="2026-12-28">
       <description>
         <ul>
