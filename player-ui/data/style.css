@@ -68,18 +68,12 @@ button.center-skip {
     border-radius: 24px;
 }
 
-/* Touch-sized targets over video, one step above the chrome toolbar's
-   theme-sized ones. The `menubutton.osd > button` leg reaches the drawn
-   inner button of the volume/speed controls: their classes (the .osd
-   included) sit on the `menubutton` wrapper node, not on the button node
-   (red-border probes; the fact is in api-notes). The child combinator on
-   that leg is what keeps these sizes from leaking INTO the attached
-   popovers — the popover node hangs off the inner button. */
+/* The playback bar keeps libadwaita's own control sizes in both chrome and
+   the fullscreen overlay: the controls must not change size when the bar
+   moves between modes. Only the over-video shell becomes a circle — its
+   colours and shape are the overlay's, its metrics are the theme's. */
 .floating-bar button.osd,
 .floating-bar menubutton.osd > button {
-    min-height: 44px;
-    min-width: 44px;
-    -gtk-icon-size: 24px;
     border-radius: 999px;
 }
 
