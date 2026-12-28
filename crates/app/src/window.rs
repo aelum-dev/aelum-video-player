@@ -5,7 +5,7 @@
 //! out together on idle in windowed and fullscreen mode alike.
 //!
 //! The top row is a `GtkWindowHandle`, so dragging the empty top strip moves
-//! the borderless window. Every control acts through `player_core`'s engine
+//! the borderless window. Every control acts through `playback`'s engine
 //! trait — never on mpv directly. Files dragged onto the window open too (a
 //! `DropTarget` on the window; see [`dnd`]).
 //!
@@ -27,15 +27,15 @@ use gtk::glib;
 use gtk::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
-use player_core::PlaybackEngine;
-use player_video::VideoArea;
+use playback::PlaybackEngine;
+use render::VideoArea;
 
 use crate::Shared;
 use crate::i18n;
 
-use super::controls::{Controls, IDLE_TICK_MS};
-use super::now_ms;
-use super::{dnd, seek, volume};
+use crate::controls::{Controls, IDLE_TICK_MS};
+use crate::now_ms;
+use crate::{dnd, seek, volume};
 
 /// Mark a widget and everything below it right-to-left (no-op in LTR locales).
 ///
@@ -247,7 +247,7 @@ fn build_dock(shared: &Shared) -> Dock {
                     state.request_volume(value);
                     state.muted
                 };
-                // The change site tells the OSD (ui::volume).
+                // The change site tells the OSD (volume).
                 if let Some(controls) = controls.borrow().as_ref() {
                     controls.show_volume(value, muted);
                 }
@@ -497,7 +497,7 @@ pub fn build_window(app: &adw::Application, shared: &Shared) -> adw::Application
     overlay.add_overlay(&controls.top_revealer);
     overlay.add_overlay(&controls.bottom_revealer);
     // The volume OSD on the right edge: shown on any volume change, fading
-    // again on its own, and draggable while up (see `ui::volume`).
+    // again on its own, and draggable while up (see `volume`).
     overlay.add_overlay(volume_osd.revealer());
 
     // Drop feedback: a dashed glass frame and a hint drawn *over* the video
@@ -631,7 +631,7 @@ pub fn build_window(app: &adw::Application, shared: &Shared) -> adw::Application
 
     // Wheel anywhere in the window steps the volume through `app.volume-rel`,
     // the same action the Up/Down keys use. The HUD's own sliders claim
-    // their scroll sequences first, so this never steals them (see `ui::volume`).
+    // their scroll sequences first, so this never steals them (see `volume`).
     volume::attach_scroll(&window);
 
     // Keep the fullscreen controls honest: the glyph swaps as the window

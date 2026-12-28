@@ -195,7 +195,7 @@ impl MpvEngine {
     }
 
     /// Video engine (`vo=libmpv`): frames appear once a render context is
-    /// attached — used from Milestone 2 by `player-video`.
+    /// attached — used from Milestone 2 by `render`.
     ///
     /// Reads the user's `~/.config/mpv/mpv.conf` (see [`user_config`]).
     pub fn video() -> Result<Self> {
@@ -243,7 +243,7 @@ impl MpvEngine {
     }
 
     /// Escape hatch for the render seam (`attach_gl_render` etc.) used by
-    /// `player-video`; not part of the front-end-facing trait.
+    /// `render`; not part of the front-end-facing trait.
     pub fn inner(&self) -> &mpv_engine::Engine {
         &self.inner
     }

@@ -6,7 +6,7 @@
 //! Started without files it loads nothing: the window opens black with the play
 //! button as the active control, and pressing it starts the last title the
 //! player had (`last_played`). The window itself (video surface with controls
-//! floating over it) is built by [`ui`]. This file only wires application
+//! floating over it) is built by [`window`]. This file only wires application
 //! lifecycle, actions/accels, and the event pump that keeps the UI in sync from
 //! the core's event stream.
 //!
@@ -15,10 +15,14 @@
 //! threads).
 
 mod compositor;
+mod controls;
+mod dnd;
 mod format;
 mod i18n;
+mod seek;
 mod theme;
-mod ui;
+mod volume;
+mod window;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -28,14 +32,20 @@ use std::time::Duration;
 use gtk::prelude::*;
 use libadwaita::prelude::AdwDialogExt;
 use libadwaita as adw;
-use player_core::last_played::{self, LastPlayed};
-use player_core::{MpvEngine, PlaybackEngine, PlaybackState, PlayerEvent};
+use playback::last_played::{self, LastPlayed};
+use playback::{MpvEngine, PlaybackEngine, PlaybackState, PlayerEvent};
 
 const APP_ID: &str = "aelum.videoplayer.Player";
+
+/// Monotonic milliseconds — the clock the idle/settle timers share.
+pub(crate) fn now_ms() -> i64 {
+    gtk::glib::monotonic_time() / 1000
+}
+
 /// Seconds jumped by the Left/Right keys (mpv's default).
 const SEEK_STEP_SECS: i64 = 5;
 /// Volume percentage stepped by the Up/Down keys (the wheel has its own,
-/// coarser step — `WHEEL_VOLUME_STEP` in `ui::volume`).
+/// coarser step — `WHEEL_VOLUME_STEP` in `volume`).
 /// `i32` because that is the parameter type the action accepts (api-notes:
 /// GTK's accel parser produces int32).
 pub(crate) const VOLUME_STEP: i32 = 5;
@@ -54,7 +64,7 @@ const LAST_PLAYED_REFRESH_MS: i64 = 5_000;
 /// `engine` is the concrete `MpvEngine`, not `Arc<dyn PlaybackEngine>`:
 /// with one engine, dyn-dispatch buys nothing the constructor swap can't
 /// do, and the GL seam (`VideoArea`, the render check below) needs the
-/// concrete type anyway. The trait seam in `player_core::engine` is what
+/// concrete type anyway. The trait seam in `playback::engine` is what
 /// a binding swap would rework.
 #[derive(Clone)]
 struct Shared {
@@ -62,7 +72,7 @@ struct Shared {
     state: Rc<RefCell<PlaybackState>>,
     window: Rc<RefCell<Option<adw::ApplicationWindow>>>,
     toasts: Rc<RefCell<Option<adw::ToastOverlay>>>,
-    controls: Rc<RefCell<Option<ui::Controls>>>,
+    controls: Rc<RefCell<Option<controls::Controls>>>,
     /// Keeps the palette watcher alive (dropping it stops the hot reload).
     theme: Rc<RefCell<Option<theme::Theme>>>,
     /// The record read at startup: what the play button opens while nothing is
@@ -173,7 +183,7 @@ fn main() -> gtk::glib::ExitCode {
 
 fn ensure_window(app: &adw::Application, shared: &Shared) {
     if shared.window.borrow().is_none() {
-        *shared.window.borrow_mut() = Some(ui::build_window(app, shared));
+        *shared.window.borrow_mut() = Some(window::build_window(app, shared));
     }
     if let Some(win) = shared.window.borrow().clone() {
         win.present();
@@ -307,7 +317,7 @@ fn setup_actions(app: &adw::Application, shared: &Shared) {
                     state.muted
                 };
                 // And tell the OSD from here: its pump backstop runs a tick
-                // later, and polling was the other half of the lag (ui::volume).
+                // later, and polling was the other half of the lag (volume).
                 if let Some(controls) = shared.controls.borrow().as_ref() {
                     controls.show_volume(target, muted);
                 }

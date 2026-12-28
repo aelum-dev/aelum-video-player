@@ -25,13 +25,13 @@ use std::time::Duration;
 
 use gtk::glib;
 use gtk::prelude::*;
-use player_core::PlaybackEngine as _;
+use playback::PlaybackEngine as _;
 
 use crate::MAX_VOLUME;
 use crate::Shared;
 
-use super::controls::volume_icon;
-use super::now_ms;
+use crate::controls::volume_icon;
+use crate::now_ms;
 
 /// How long the indicator stays up after the last volume change.
 const OSD_HIDE_MS: u64 = 1_200;

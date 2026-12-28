@@ -235,7 +235,7 @@ before trusting a version-specific claim.
   every child at LTR — both `widget.direction()` and what is drawn. Settled by
   screen capture: a box whose **own** direction is RTL mirrors its children
   (`[A][B][C]` renders C,B,A), a box under an RTL window does not. So set it on
-  each container — `ui::window::apply_rtl` walks `first_child`/`next_sibling`.
+  each container — `window::apply_rtl` walks `first_child`/`next_sibling`.
 - GTK4 has **no `gtk-direction` setting** (the GTK3 `GtkSettings` property is
   gone — not in `Gtk-4.0.gir`), so there is no global switch to lean on.
 - Mirroring needs no `CenterBox` and no re-packing: `GtkBox` reverses child

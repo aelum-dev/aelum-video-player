@@ -7,7 +7,7 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use common::Scratch;
-use player_core::{MpvEngine, PlaybackEngine, PlayerEvent, PropertyValue};
+use playback::{MpvEngine, PlaybackEngine, PlayerEvent, PropertyValue};
 
 /// One second of 8 kHz 16-bit mono silence.
 fn write_silent_wav(path: &Path) {

@@ -13,7 +13,7 @@
 //! flag into `queue_render()`.
 //!
 //! On the swappable-sink rule: this crate *is* the seam —
-//! one widget, one crate, so the GL dependency stays out of `player-core`
+//! one widget, one crate, so the GL dependency stays out of `playback`
 //! and a second sink (software, DMA-BUF/GSK) would be a sibling module
 //! here. A `RenderSink` trait over one implementation is speculation;
 //! introduce it when a second sink actually exists.
@@ -29,7 +29,7 @@ use std::time::Duration;
 use gtk::glib;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
-use player_core::MpvEngine;
+use playback::MpvEngine;
 
 mod gllink;
 

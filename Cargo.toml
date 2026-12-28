@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["player-core", "player-video", "player-ui"]
+members = ["crates/playback", "crates/render", "crates/app"]
 
 [workspace.package]
 version = "0.1.12"

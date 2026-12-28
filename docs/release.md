@@ -12,7 +12,7 @@ outside git is the gitignored `release.env`.
 
 1. **Bump** the version in `Cargo.toml` (source of truth), `Cargo.lock`,
    `packaging/PKGBUILD`, and prepends the release entry to
-   `player-ui/data/aelum.videoplayer.Player.metainfo.xml`.
+   `data/aelum.videoplayer.Player.metainfo.xml`.
 2. **Gate** on `cargo test --workspace` and zero-warning
    `cargo clippy --workspace --all-targets`.
 3. **Commit + tag**: creates a GPG-signed release commit and a signed annotated

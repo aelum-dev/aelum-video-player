@@ -15,7 +15,7 @@ use gtk::prelude::*;
 
 use crate::Shared;
 
-use super::controls::Controls;
+use crate::controls::Controls;
 
 /// Attach the window's drop target. `drop_hint` is the "Drop to play" overlay,
 /// shown while a file drag is inside the window.

@@ -1,6 +1,6 @@
 //! Video pipeline smoke test: the software render path must produce
 //! non-black frames. Isolates mpv's decode/scale pipeline from the GL
-//! sink in `player-video` — no display or GPU required.
+//! sink in `render` — no display or GPU required.
 //!
 //! Default fixture is a tiny generated RGB24 AVI (self-contained).
 //! `MPV_TEST_VIDEO=/path/to/file` points the probe at another clip.
@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use common::Scratch;
-use player_core::{MpvEngine, PlaybackEngine, PlayerEvent};
+use playback::{MpvEngine, PlaybackEngine, PlayerEvent};
 
 /// Minimal uncompressed AVI (BI_RGB, 64×64 RGB24, bright gradient).
 fn write_colorful_avi(path: &Path, frames: usize) {

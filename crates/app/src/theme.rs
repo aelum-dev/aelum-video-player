@@ -56,7 +56,7 @@ impl Theme {
         // provider had, so several sheets must be concatenated or split across
         // providers (splitting them wrongly once dropped all the sizing).
         app_css.load_from_bytes(&gtk::glib::Bytes::from_static(include_bytes!(
-            "../data/style.css"
+            "../../../data/style.css"
         )));
         gtk::style_context_add_provider_for_display(
             &display,
@@ -198,7 +198,7 @@ mod tests {
     /// widget on screen). Check the names directly instead.
     #[test]
     fn stylesheet_uses_only_known_palette_names() {
-        let css = std::str::from_utf8(include_bytes!("../data/style.css"))
+        let css = std::str::from_utf8(include_bytes!("../../../data/style.css"))
             .expect("the stylesheet is UTF-8");
         let mut unknown = Vec::new();
         for (at, _) in css.match_indices('@') {
@@ -228,7 +228,7 @@ mod tests {
             eprintln!("skipped: GTK cannot initialize here: {err}");
             return;
         }
-        let css = std::str::from_utf8(include_bytes!("../data/style.css"))
+        let css = std::str::from_utf8(include_bytes!("../../../data/style.css"))
             .expect("the stylesheet is UTF-8");
         let problems = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let seen = problems.clone();

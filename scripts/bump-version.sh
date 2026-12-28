@@ -10,7 +10,7 @@
 # versions too:
 #   Cargo.toml               [workspace.package].version — the source of truth
 #   packaging/PKGBUILD       pkgver (build-pkg.sh fails fast when they drift)
-#   player-ui/data/*.metainfo.xml   the AppStream release list users see
+#   data/*.metainfo.xml   the AppStream release list users see
 #   Cargo.lock               refreshed by `cargo check`; the PKGBUILD builds
 #                            with `cargo build --release --locked`, so a stale
 #                            lock fails the package build — refresh before the
@@ -54,7 +54,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-METAINFO="$ROOT_DIR/player-ui/data/aelum.videoplayer.Player.metainfo.xml"
+METAINFO="$ROOT_DIR/data/aelum.videoplayer.Player.metainfo.xml"
 
 NEW_VER=""
 NO_PUSH=false

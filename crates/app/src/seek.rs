@@ -19,9 +19,9 @@ use std::time::Duration;
 
 use gtk::glib;
 use gtk::prelude::*;
-use player_core::{MpvEngine, PlaybackEngine};
+use playback::{MpvEngine, PlaybackEngine};
 
-use super::now_ms;
+use crate::now_ms;
 
 /// Delay between the last slider move and the committed seek: short enough to
 /// feel instant, long enough to let a whole drag run as one seek.

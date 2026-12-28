@@ -6,13 +6,13 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gtk::prelude::*;
-use player_core::{Chapter, PlaybackState};
+use playback::{Chapter, PlaybackState};
 
 use crate::format;
 use crate::i18n;
 
-use super::now_ms;
-use super::volume::VolumeOsd;
+use crate::now_ms;
+use crate::volume::VolumeOsd;
 
 /// Hide the HUD this long after the last pointer motion. mpv's default is
 /// ~1 s; a little more so reaching for a button does not hide it.
@@ -185,7 +185,7 @@ impl Controls {
     /// Tell the volume OSD now, from the widget that just changed the
     /// volume. The pump's `refresh` backstops changes that started
     /// elsewhere, but waiting on its tick is what made a fast wheel burst
-    /// show up late (see `ui::volume`).
+    /// show up late (see `volume`).
     pub fn show_volume(&self, volume: f64, muted: bool) {
         self.volume_osd.show(volume, muted);
     }
@@ -243,7 +243,7 @@ impl Controls {
     }
 }
 
-/// Shared with the volume OSD (`ui::volume`): the icon the dock button and the
+/// Shared with the volume OSD (`volume`): the icon the dock button and the
 /// indicator show is the same one, by the same thresholds.
 pub(super) fn volume_icon(volume: f64, muted: bool) -> &'static str {
     if muted || volume <= 0.0 {

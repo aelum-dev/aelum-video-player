@@ -3,6 +3,21 @@
 version = 4
 
 [[package]]
+name = "aelum-video-player"
+version = "0.1.12"
+dependencies = [
+ "anyhow",
+ "gtk4",
+ "libadwaita",
+ "libc",
+ "playback",
+ "render",
+ "serde_json",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "aho-corasick"
 version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -679,38 +694,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
-name = "player-core"
+name = "playback"
 version = "0.1.12"
 dependencies = [
  "anyhow",
  "mpv-engine",
  "serde_json",
- "tracing",
-]
-
-[[package]]
-name = "player-ui"
-version = "0.1.12"
-dependencies = [
- "anyhow",
- "gtk4",
- "libadwaita",
- "libc",
- "player-core",
- "player-video",
- "serde_json",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "player-video"
-version = "0.1.12"
-dependencies = [
- "anyhow",
- "gtk4",
- "mpv-engine",
- "player-core",
  "tracing",
 ]
 
@@ -793,6 +782,17 @@ name = "regex-syntax"
 version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
+
+[[package]]
+name = "render"
+version = "0.1.12"
+dependencies = [
+ "anyhow",
+ "gtk4",
+ "mpv-engine",
+ "playback",
+ "tracing",
+]
 
 [[package]]
 name = "rsmpv"

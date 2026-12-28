@@ -1,5 +1,5 @@
 [package]
-name = "player-ui"
+name = "aelum-video-player"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,8 +10,8 @@ name = "aelum-video-player"
 path = "src/main.rs"
 
 [dependencies]
-player-core = { path = "../player-core" }
-player-video = { path = "../player-video" }
+playback = { path = "../playback" }
+render = { path = "../render" }
 anyhow.workspace = true
 libc.workspace = true
 serde_json.workspace = true

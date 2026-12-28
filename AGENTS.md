@@ -22,19 +22,20 @@ A modular media player: GTK4 + libadwaita UI, libmpv playback through the
 
 ## Layout and the one hard rule
 
-- `player-core/` — the engine seam (`PlaybackEngine` trait over `mpv-engine`),
-  the `PlaybackState` event fold + resume/restart policy, the last-played
-  record. **No GTK dependency, ever.**
-- `player-video/` — the GLArea render sink; `gllink.rs` is the raw GL
-  symbol loader (pure FFI).
-- `player-ui/` — the only crate that knows libadwaita: `main.rs`
-  (lifecycle, actions, event pump), `ui/` (`window`, `controls`, `seek`,
-  `dnd`, `volume`), `theme.rs`, `i18n.rs` (locale selection + embedded
-  catalogs — same key/fallback contract as the installer frontend), `data/`
-  (`style.css`, `translations/`, and the app-identity files: desktop
-  entry, icon SVG, metainfo — all named by the app ID).
+- `crates/playback/` (package `playback`) — the engine seam (`PlaybackEngine`
+  trait over `mpv-engine`), the `PlaybackState` event fold + resume/restart
+  policy, the last-played record. **No GTK dependency, ever.**
+- `crates/render/` (package `render`) — the GLArea render sink; `gllink.rs`
+  is the raw GL symbol loader (pure FFI).
+- `crates/app/` (package `aelum-video-player`) — the only crate that knows
+  libadwaita: `main.rs` (lifecycle, actions, event pump), `window.rs`,
+  `controls.rs`, `seek.rs`, `dnd.rs`, `volume.rs`, `theme.rs`, `i18n.rs`
+  (locale selection + embedded catalogs — same key/fallback contract as the
+  installer frontend).
+- `data/` — `style.css`, `translations/`, and the app-identity files: desktop
+  entry, icon SVG, metainfo — all named by the app ID.
 
-Front-ends and the sink consume `player-core` through its traits and events
+Front-ends and the sink consume `playback` through its traits and events
 only — UI code never calls mpv directly.
 
 ## Stack decisions (verified against upstream 2026-11-03)
@@ -51,7 +52,7 @@ here are the crates and the choices around them.
 | `mpv` | 0.2.3 | **rejected** — frozen since 2017 |
 
 - **The binding hedge.** `mpv-engine` is young (0.2.x), so it stays inside
-  `player-core`: its types never cross `engine.rs`. If it stalls, the swap is
+  `playback`: its types never cross `engine.rs`. If it stalls, the swap is
   hand-written FFI over `client.h` (~600 lines) or a subprocess + JSON-RPC
   adapter — the UI and the sink don't move.
 - **mpv 0.41**: `gpu-next` is the default VO and Vulkan hwdec is preferred.
@@ -65,7 +66,7 @@ here are the crates and the choices around them.
 - **Missing binding, cheapest first**: hand-written FFI for a small header;
   `gir` from `.gir` for a GObject library; `bindgen` + a thin safe wrapper for
   C; `cxx` or a C shim for C++; subprocess + JSON-RPC socket for a
-  binary-only library. Every adapter implements an existing `player-core`
+  binary-only library. Every adapter implements an existing `playback`
   trait, so a missing binding is a bounded task in one crate, never a redesign.
 - **Open work**, in the order that keeps the seam honest: plugin registry with
   its first plugin → preferences window, OSD, settings persistence → JSON-RPC
@@ -78,9 +79,9 @@ cargo build                                # workspace build
 cargo test --workspace                     # incl. headless mpv smoke + sw-render probe
 cargo clippy --workspace --all-targets     # must stay at 0 warnings
 pkill -x aelum-video-player                # GApplication is single-instance: kill leftovers first
-cargo run -p player-ui                     # GUI — interface tests (screen-capture checks)
+cargo run -p aelum-video-player             # GUI — interface tests (screen-capture checks)
                                            # launch WITHOUT a sample file
-cargo run -p player-ui -- some-video.mkv   # GUI with a file, for manual playback checks
+cargo run -p aelum-video-player -- some-video.mkv   # GUI with a file, for manual playback checks
 ./scripts/uitest/build.sh                  # the UI harness → scripts/uitest/build/
 ./scripts/uitest/build/shot /tmp/videoplayer/out.ppm X Y W H  # capture a region (logical px)
 python3 scripts/uitest/pxstats.py /tmp/videoplayer/out.ppm X Y W H  # objective read of a rect
@@ -108,7 +109,7 @@ Docker): `PROGRESS.md`, section "Commands".
   what is true now; the history of asks belongs to git and PROGRESS.md.
 - Every file earns its keep: no speculative traits or registries without a
   real user (the plugin-registry note in "Stack decisions" is the pattern).
-- Pure decision logic belongs in `player-core` with unit tests, not in UI
+- Pure decision logic belongs in `playback` with unit tests, not in UI
   code — see `state.rs` for the shape.
 - A claim about on-screen behavior is settled by screen capture, not by
   argument (tooling: `scripts/uitest/`).

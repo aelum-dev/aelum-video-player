@@ -55,7 +55,7 @@ On Arch that is `pacman -S rust pkgconf gtk4 libadwaita mpv libglvnd` — the sa
 
 ```bash
 cargo build --release --locked   # → target/release/aelum-video-player
-cargo run -p player-ui -- some-video.mkv
+cargo run -p aelum-video-player -- some-video.mkv
 ```
 
 `--locked` matters: `Cargo.lock` is committed, and both the Arch package and the container build
@@ -138,13 +138,16 @@ by hand. `MPV_HOME` relocates the whole directory, exactly as it does for mpv.
 ## How it is put together
 
 ```
-player-core/    engine seam (the PlaybackEngine trait over mpv-engine), the playback state
-                fold, the resume record. No GTK dependency, ever.
-player-video/   the GLArea render sink; gllink.rs loads the GL symbols by hand (pure FFI)
-player-ui/      the only crate that knows libadwaita: main.rs, ui/, theme.rs, i18n.rs, data/
-packaging/      PKGBUILD for the Arch package
-scripts/        build-pkg.sh, publish-repo.sh, bump-version.sh (signed release pipeline)
-docs/           api-notes.md — API facts that cost real debugging time; release.md
+crates/playback/  package `playback`: engine seam (the PlaybackEngine trait over mpv-engine),
+                  the playback state fold, the resume record. No GTK dependency, ever.
+crates/render/    package `render`: the GLArea render sink; gllink.rs loads the GL symbols
+                  by hand (pure FFI)
+crates/app/       package `aelum-video-player`: the only crate that knows libadwaita:
+                  main.rs, window.rs, controls.rs, seek.rs, dnd.rs, volume.rs, theme.rs, i18n.rs
+data/             stylesheet, translations, and app-identity files
+packaging/        PKGBUILD for the Arch package
+scripts/          build-pkg.sh, publish-repo.sh, bump-version.sh (signed release pipeline)
+docs/             api-notes.md — API facts that cost real debugging time; release.md
 ```
 
 - [`AGENTS.md`](AGENTS.md) — working notes: the layout, the rules, the pinned stack and the

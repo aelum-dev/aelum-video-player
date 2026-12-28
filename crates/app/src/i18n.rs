@@ -39,40 +39,40 @@ const SUPPORTED_LOCALES: &[&str] = &[
 
 /// The right-to-left locales in the supported list — the same set the
 /// installer frontend carries as `RTL_LOCALES`. The window direction follows
-/// this (see `is_rtl` and `ui::window::build_window`).
+/// this (see `is_rtl` and `window::build_window`).
 const RTL_LOCALES: &[&str] = &["ar-SA", "fa-IR", "he-IL"];
 
 /// The catalogs compiled into the binary. English must be here (it is the
 /// fallback); the completeness test checks that every supported locale is too.
 const CATALOGS: &[(&str, &str)] = &[
-    ("ar-SA", include_str!("../data/translations/ar-SA.json")),
-    ("bg-BG", include_str!("../data/translations/bg-BG.json")),
-    ("ca-ES", include_str!("../data/translations/ca-ES.json")),
-    ("de-DE", include_str!("../data/translations/de-DE.json")),
-    ("el-GR", include_str!("../data/translations/el-GR.json")),
-    ("en-US", include_str!("../data/translations/en-US.json")),
-    ("eo", include_str!("../data/translations/eo.json")),
-    ("es-ES", include_str!("../data/translations/es-ES.json")),
-    ("fa-IR", include_str!("../data/translations/fa-IR.json")),
-    ("fi-FI", include_str!("../data/translations/fi-FI.json")),
-    ("fr-FR", include_str!("../data/translations/fr-FR.json")),
-    ("he-IL", include_str!("../data/translations/he-IL.json")),
-    ("hu-HU", include_str!("../data/translations/hu-HU.json")),
-    ("id-ID", include_str!("../data/translations/id-ID.json")),
-    ("it-IT", include_str!("../data/translations/it-IT.json")),
-    ("ja-JP", include_str!("../data/translations/ja-JP.json")),
-    ("ko-KR", include_str!("../data/translations/ko-KR.json")),
-    ("nb-NO", include_str!("../data/translations/nb-NO.json")),
-    ("nl-NL", include_str!("../data/translations/nl-NL.json")),
-    ("pl-PL", include_str!("../data/translations/pl-PL.json")),
-    ("pt-BR", include_str!("../data/translations/pt-BR.json")),
-    ("ru-RU", include_str!("../data/translations/ru-RU.json")),
-    ("sv-SE", include_str!("../data/translations/sv-SE.json")),
-    ("tr-TR", include_str!("../data/translations/tr-TR.json")),
-    ("uk-UA", include_str!("../data/translations/uk-UA.json")),
-    ("vi-VN", include_str!("../data/translations/vi-VN.json")),
-    ("zh-CN", include_str!("../data/translations/zh-CN.json")),
-    ("zh-TW", include_str!("../data/translations/zh-TW.json")),
+    ("ar-SA", include_str!("../../../data/translations/ar-SA.json")),
+    ("bg-BG", include_str!("../../../data/translations/bg-BG.json")),
+    ("ca-ES", include_str!("../../../data/translations/ca-ES.json")),
+    ("de-DE", include_str!("../../../data/translations/de-DE.json")),
+    ("el-GR", include_str!("../../../data/translations/el-GR.json")),
+    ("en-US", include_str!("../../../data/translations/en-US.json")),
+    ("eo", include_str!("../../../data/translations/eo.json")),
+    ("es-ES", include_str!("../../../data/translations/es-ES.json")),
+    ("fa-IR", include_str!("../../../data/translations/fa-IR.json")),
+    ("fi-FI", include_str!("../../../data/translations/fi-FI.json")),
+    ("fr-FR", include_str!("../../../data/translations/fr-FR.json")),
+    ("he-IL", include_str!("../../../data/translations/he-IL.json")),
+    ("hu-HU", include_str!("../../../data/translations/hu-HU.json")),
+    ("id-ID", include_str!("../../../data/translations/id-ID.json")),
+    ("it-IT", include_str!("../../../data/translations/it-IT.json")),
+    ("ja-JP", include_str!("../../../data/translations/ja-JP.json")),
+    ("ko-KR", include_str!("../../../data/translations/ko-KR.json")),
+    ("nb-NO", include_str!("../../../data/translations/nb-NO.json")),
+    ("nl-NL", include_str!("../../../data/translations/nl-NL.json")),
+    ("pl-PL", include_str!("../../../data/translations/pl-PL.json")),
+    ("pt-BR", include_str!("../../../data/translations/pt-BR.json")),
+    ("ru-RU", include_str!("../../../data/translations/ru-RU.json")),
+    ("sv-SE", include_str!("../../../data/translations/sv-SE.json")),
+    ("tr-TR", include_str!("../../../data/translations/tr-TR.json")),
+    ("uk-UA", include_str!("../../../data/translations/uk-UA.json")),
+    ("vi-VN", include_str!("../../../data/translations/vi-VN.json")),
+    ("zh-CN", include_str!("../../../data/translations/zh-CN.json")),
+    ("zh-TW", include_str!("../../../data/translations/zh-TW.json")),
 ];
 
 /// The process locale, picked up the way glibc would: LC_ALL, then
@@ -388,7 +388,7 @@ mod tests {
         // language; and a name that differs from `app.name`, which makes the
         // launcher and the window title disagree. en-US is the entry's
         // unlocalized `Name`.
-        let desktop = include_str!("../data/aelum.videoplayer.Player.desktop");
+        let desktop = include_str!("../../../data/aelum.videoplayer.Player.desktop");
         let localized = localized_values(desktop, "Name");
         assert!(!localized.is_empty(), "the desktop entry has no Name[] keys");
         let base = unlocalized_value(desktop, "Name");
@@ -412,7 +412,7 @@ mod tests {
         // preference order to a translated form, never fall through to the
         // unlocalized English. Deleting any `GenericName[…]`/`Comment[…]` key
         // makes its locale fall through and fails this test.
-        let desktop = include_str!("../data/aelum.videoplayer.Player.desktop");
+        let desktop = include_str!("../../../data/aelum.videoplayer.Player.desktop");
         for key in ["GenericName", "Comment"] {
             let localized = localized_values(desktop, key);
             assert!(!localized.is_empty(), "the desktop entry has no {key}[] keys");

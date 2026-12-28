@@ -6,9 +6,8 @@ RUN pacman -Syu --noconfirm --needed \
 
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
-COPY player-core ./player-core
-COPY player-video ./player-video
-COPY player-ui ./player-ui
+COPY crates ./crates
+COPY data ./data
 
 RUN cargo build --release --locked
 
