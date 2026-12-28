@@ -176,7 +176,7 @@ fn build_playbar(shared: &Shared) -> (gtk::Box, PlayBar) {
         .icon_name("audio-volume-muted-symbolic")
         .tooltip_text(i18n::t("bar.mute"))
         .build();
-    {
+    let mute_toggled = {
         let engine = shared.engine.clone();
         let state = shared.state.clone();
         let controls = shared.controls.clone();
@@ -185,13 +185,17 @@ fn build_playbar(shared: &Shared) -> (gtk::Box, PlayBar) {
             if let Err(err) = engine.set_muted(muted) {
                 tracing::warn!(%err, "set_muted failed");
             } else {
-                let volume = state.borrow().volume;
+                let volume = {
+                    let mut state = state.borrow_mut();
+                    state.request_mute(muted);
+                    state.volume
+                };
                 if let Some(controls) = controls.borrow().as_ref() {
                     controls.show_volume(volume, muted);
                 }
             }
-        });
-    }
+        })
+    };
     let volume_box = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     volume_box.append(&mute);
     volume_box.append(&volume_scale);
@@ -295,6 +299,8 @@ fn build_playbar(shared: &Shared) -> (gtk::Box, PlayBar) {
             volume_button,
             volume_scale,
             volume_scale_changed,
+            mute_button: mute,
+            mute_toggled,
             speed_button,
             speed_scale,
             pin_button: pin,
@@ -314,6 +320,10 @@ struct PlayBar {
     /// The slider's `value-changed` handler — blocked while `refresh`
     /// syncs the slider, so a sync never re-enters the engine.
     volume_scale_changed: gtk::glib::SignalHandlerId,
+    mute_button: gtk::ToggleButton,
+    /// `refresh` syncs the mute toggle to mpv's state; block its handler so a
+    /// sync is not read back as a click.
+    mute_toggled: gtk::glib::SignalHandlerId,
     speed_button: gtk::MenuButton,
     speed_scale: gtk::Scale,
     pin_button: gtk::ToggleButton,
@@ -456,6 +466,8 @@ pub fn build_window(app: &adw::Application, shared: &Shared) -> adw::Application
         volume_button: bar.volume_button,
         volume_scale: bar.volume_scale,
         volume_scale_changed: Rc::new(bar.volume_scale_changed),
+        mute_button: bar.mute_button,
+        mute_toggled: Rc::new(bar.mute_toggled),
         speed_button: bar.speed_button,
         speed_scale: bar.speed_scale,
         fullscreen_button: bar.fullscreen_button,

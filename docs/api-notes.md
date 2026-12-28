@@ -70,6 +70,12 @@ before trusting a version-specific claim.
   installed.
 - `glib::monotonic_time()` (µs) + a 500 ms `timeout_add_local` tick is a cheap
   idle detector; no per-motion source churn.
+- **Never hold a `RefCell` borrow across a callback that can re-enter it.**
+  `match slot.borrow().clone() { Some(win) => win.close() }` keeps the borrow
+  alive into the arm; `close_request` then `borrow_mut()`s the same slot. The
+  panic happens inside a glib trampoline, which cannot unwind, so it aborts
+  after printing a backtrace (reading as a ~2 s slow close). Clone into a local
+  before the `match`.
 
 ### Drag & drop additions (gtk4-rs 0.11 / GTK 4.24)
 - `DropTarget::new` takes a `glib::Type` **by value**. The `drop` signal is
@@ -263,6 +269,12 @@ before trusting a version-specific claim.
   file://…`) — useful as the fallback when a GFile has no local path.
 - mpv 0.41's GL render path is its own `video/out/gpu/video.c` +
   `video/out/opengl/ra_gl.c` (NOT libplacebo — that's gpu-next).
+- **Shader source is formatted with locale-aware `printf`.** GTK calls
+  `setlocale(LC_ALL, "")`, so a decimal-comma `LC_NUMERIC` (e.g. `uk_UA`/`ru_RU`)
+  generates `vec2(0,250000, ypos)` and the GLSL compile fails (`status=0`),
+  leaving the GLArea a solid blue instead of video; the mpv CLI never calls
+  `setlocale` so it works. Pin `LC_NUMERIC` to `C` at app startup (both env
+  before GTK init and `setlocale` after, since `LC_ALL` overrides the env pin).
 - mpv installs its KHR_debug callback only with `gpu-debug=yes`; `gl_set_debug_logger`
   needs `gl->debug_context`, which the render-API path sets from that option.
 - mpv never calls `glColorMask` / never touches `GL_RASTERIZER_DISCARD`.

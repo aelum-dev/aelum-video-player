@@ -49,6 +49,8 @@ pub struct Controls {
     /// there, so the sync value is deliberately not the state value).
     /// `Rc`: `Controls` is `Clone`, `SignalHandlerId` is not.
     pub(super) volume_scale_changed: Rc<gtk::glib::SignalHandlerId>,
+    pub(super) mute_button: gtk::ToggleButton,
+    pub(super) mute_toggled: Rc<gtk::glib::SignalHandlerId>,
     pub(super) speed_button: gtk::MenuButton,
     pub(super) speed_scale: gtk::Scale,
     pub(super) fullscreen_button: gtk::Button,
@@ -268,6 +270,12 @@ impl Controls {
             .set_text(&format::clock(state.duration));
         self.volume_button
             .set_icon_name(volume_icon(state.volume, state.muted));
+        if self.mute_button.is_active() != state.muted {
+            // Same rule as the volume slider: a sync is not a click.
+            self.mute_button.block_signal(&self.mute_toggled);
+            self.mute_button.set_active(state.muted);
+            self.mute_button.unblock_signal(&self.mute_toggled);
+        }
         // The right-edge OSD backstop: the pair's change detector makes this
         // free for changes that already pushed (wheel, keys, popover), and it
         // is the only path for changes from mpv — including mute alone, so

@@ -124,6 +124,13 @@ impl PlaybackState {
         self.paused = paused;
     }
 
+    /// Records a mute state the front-end has just asked the engine for, so
+    /// a second `m` before the pump confirms the first toggles from the
+    /// requested value instead of re-sending it.
+    pub fn request_mute(&mut self, muted: bool) {
+        self.muted = muted;
+    }
+
     /// Records a volume the front-end has just asked the engine for, so
     /// the next step in a fast wheel burst builds on it and not on the
     /// value mpv has not reported yet. The `volume` events confirm these
@@ -353,6 +360,20 @@ mod tests {
         state.apply(&flag("eof-reached", false));
         state.apply(&flag("pause", true));
         assert!(!state.should_restart());
+    }
+
+    #[test]
+    fn a_mute_request_is_visible_before_mpv_confirms_it() {
+        let mut state = PlaybackState::default();
+        assert!(!state.muted);
+        state.request_mute(true);
+        assert!(state.muted, "a rapid second toggle must see the requested state");
+        state.apply(&flag("mute", true));
+        assert!(state.muted);
+        state.request_mute(false);
+        assert!(!state.muted);
+        state.apply(&flag("mute", false));
+        assert!(!state.muted);
     }
 
     #[test]

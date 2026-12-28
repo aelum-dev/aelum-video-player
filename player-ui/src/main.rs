@@ -79,6 +79,14 @@ struct Shared {
 }
 
 fn main() -> gtk::glib::ExitCode {
+    // mpv formats GLSL floats with printf, and GTK's init applies the
+    // environment locale: a decimal-comma LC_NUMERIC emits `vec2(0,25, …)`
+    // in the shader, compilation fails, and the video area stays blue.
+    // Pin numeric formatting to C; the env pin also covers GTK's setlocale.
+    unsafe {
+        std::env::set_var("LC_NUMERIC", "C");
+    }
+
     // Kept as a safety net: DMS's theme switch ends with
     // `pkill -HUP -f 'gtk'`, which matched the old `mpv-gtk` binary name.
     theme::ignore_hangup();
@@ -112,6 +120,8 @@ fn main() -> gtk::glib::ExitCode {
     app.connect_startup({
         let shared = shared.clone();
         move |_| {
+            // LC_ALL in the environment wins over the LC_NUMERIC env pin.
+            unsafe { libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr()) };
             // The chrome (menus, popovers, dialogs) follows the system:
             // AdwStyleManager watches the portal, and DMS publishes the
             // dark/light switch there. What we install is the app's own
@@ -298,10 +308,13 @@ fn setup_actions(app: &adw::Application, shared: &Shared) {
         let shared = shared.clone();
         move |_, _| {
             let (muted, volume) = {
-                let state = shared.state.borrow();
-                (!state.muted, state.volume)
+                let mut state = shared.state.borrow_mut();
+                let muted = !state.muted;
+                state.request_mute(muted);
+                (muted, state.volume)
             };
             if let Err(err) = shared.engine.set_muted(muted) {
+                shared.state.borrow_mut().request_mute(!muted);
                 tracing::warn!(%err, "set_muted failed");
             } else if let Some(controls) = shared.controls.borrow().as_ref() {
                 // Same push as the volume action: `m` answers on the press's
@@ -363,7 +376,11 @@ fn setup_actions(app: &adw::Application, shared: &Shared) {
         let app = app.clone();
         let window_slot = shared.window.clone();
         move |_, _| {
-            match window_slot.borrow().clone() {
+            // Clone before matching: `close_request` borrows the slot mutably,
+            // and a borrow held across `win.close()` panics the GTK trampoline
+            // (which cannot unwind) and aborts the process.
+            let window = window_slot.borrow().clone();
+            match window {
                 Some(win) => win.close(),
                 None => app.quit(),
             }
