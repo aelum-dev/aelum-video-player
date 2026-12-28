@@ -24,13 +24,16 @@ swapped, and the reason the whole pipeline is testable without a display.
   `<` / `>` keys switch to the previous/next **file**. Opening several files at once plays
   exactly those files as a playlist instead. The buttons beside the play button on the
   video step **chapters** instead, and are only drawn for a title that has them.
+- Step frame by frame — forward with `K`, backward with `J` (mpv's precise
+  previous-frame seek, so it works on any seekable video).
 - Reopens where you left off: the play button starts the last title at the position it stopped at.
 - Follows the system light/dark variant, and picks up the desktop palette live when it is recolored.
 - Reads your own `~/.config/mpv/mpv.conf` — hardware decoding, subtitles, audio language, all of it.
 - Interface in 28 languages, with the Arabic, Hebrew and Persian layouts mirrored right-to-left.
 
-Keyboard: `Space` play/pause, `←`/`→` seek 5 s, `Ctrl`+`←`/`→` chapters, `<`/`>` previous/next
-title, `↑`/`↓` volume, `m` mute, `f` or `F11` fullscreen, `Ctrl`+`O` open, `Ctrl`+`Q` quit.
+Keyboard: `Space` play/pause, `←`/`→` seek 5 s, `Ctrl`+`←`/`→` chapters, `J`/`K` previous/next
+frame, `<`/`>` previous/next title, `↑`/`↓` volume, `m` mute, `f` or `F11` fullscreen, `Ctrl`+`O`
+open, `Ctrl`+`Q` quit.
 
 ## Requirements
 

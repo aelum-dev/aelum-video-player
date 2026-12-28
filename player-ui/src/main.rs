@@ -241,6 +241,20 @@ fn setup_actions(app: &adw::Application, shared: &Shared) {
     });
     app.add_action(&seek_rel);
 
+    // Frame stepping: J steps back one frame, K forward one. mpv pauses on
+    // either command; backward is a precise seek to the previous frame.
+    for (name, delta) in [("frame-prev", -1), ("frame-next", 1)] {
+        let action = gtk::gio::SimpleAction::new(name, None);
+        let engine = shared.engine.clone();
+        action.connect_activate(move |_, _| {
+            if let Err(err) = engine.frame_step(delta) {
+                // Audio-only or an unseekable stream has no previous frame.
+                tracing::debug!(%err, "frame step failed");
+            }
+        });
+        app.add_action(&action);
+    }
+
     // Chapter jumps: the buttons on the video, beside the play button, and
     // Ctrl+←/→. They act inside the current title — the skip actions below
     // are what change the file.
@@ -418,6 +432,8 @@ fn setup_actions(app: &adw::Application, shared: &Shared) {
     app.set_accels_for_action(&format!("app.seek-rel({SEEK_STEP_SECS})"), &["Right"]);
     app.set_accels_for_action("app.chapter-prev", &["<Primary>Left"]);
     app.set_accels_for_action("app.chapter-next", &["<Primary>Right"]);
+    app.set_accels_for_action("app.frame-prev", &["j"]);
+    app.set_accels_for_action("app.frame-next", &["k"]);
     // mpv's own playlist keys: `<` and `>` (shift-comma / shift-period).
     app.set_accels_for_action("app.skip-prev", &["less"]);
     app.set_accels_for_action("app.skip-next", &["greater"]);

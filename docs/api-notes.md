@@ -329,6 +329,19 @@ before trusting a version-specific claim.
   it wants a native node) — so a chaptered fixture cannot be conjured
   through the current crate; it joins the `mpv_set_option_string` seam list.
 
+## Key facts learned about frame stepping (mpv 0.41/0.42)
+- `frame-step` and `frame-back-step` are the bare commands (both pause after
+  stepping; neither works with audio-only playback). `frame-back-step`
+  is a precise seek back to the previous frame — it re-decodes from a keyframe
+  rather than reading a reverse buffer, so backward stepping works on any
+  seekable video at the cost of speed. The `frame-step [<frames>] [<flags>]`
+  count/negative form is newer than the 0.39 floor; issue one bare command per
+  frame to stay compatible.
+- The app's software-render path gives frame stepping a display-free
+  integration test (`sw_render_probe.rs`). Its generated AVI must be top-down
+  rawvideo (`biHeight < 0`) with `00dc`/keyframe chunks; bottom-up `00db`
+  DIB frames play but do not advance `time-pos` under frame-step.
+
 ## Key facts learned about GL/EGL FFI
 - `glGetString(GL_EXTENSIONS)` returns **NULL** in a 4.6 core context — use
   `glGetIntegerv(GL_NUM_EXTENSIONS=0x821D)` + `glGetStringi`.

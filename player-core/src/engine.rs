@@ -72,6 +72,11 @@ pub trait PlaybackEngine: Send + Sync {
     /// title. The buttons on the video and Ctrl+←/→; a title without chapters
     /// answers with an error. Changing the file is [`playlist_step`].
     fn chapter_step(&self, delta: i32) -> Result<()>;
+    /// Step `delta` video frames (positive forward, negative backward) and
+    /// pause. mpv implements the backward direction as a precise seek to
+    /// the previous frame, so it works for any seekable video; audio-only
+    /// playback has no frames and answers with an error.
+    fn frame_step(&self, delta: i32) -> Result<()>;
     /// Chapter markers of the current title; empty when there are none.
     fn chapters(&self) -> Vec<Chapter>;
     /// Jump `delta` playlist entries (-1 previous file, +1 next file).
@@ -365,6 +370,21 @@ impl PlaybackEngine for MpvEngine {
     fn chapter_step(&self, delta: i32) -> Result<()> {
         // mpv's `add chapter <delta>` is the documented chapter jump.
         self.inner.command("add", &["chapter", &delta.to_string()])?;
+        Ok(())
+    }
+
+    fn frame_step(&self, delta: i32) -> Result<()> {
+        // One command per frame: `frame-step [<frames>]` is newer than the
+        // supported mpv floor (0.39), while the bare commands exist across
+        // versions. `frame-back-step` seeks precisely to the previous frame.
+        let command = match delta.signum() {
+            1 => "frame-step",
+            -1 => "frame-back-step",
+            _ => return Ok(()),
+        };
+        for _ in 0..delta.unsigned_abs() {
+            self.inner.command(command, &[])?;
+        }
         Ok(())
     }
 
