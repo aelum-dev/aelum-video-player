@@ -29,6 +29,17 @@
     <binary>aelum-video-player</binary>
   </provides>
   <releases>
+    <release version="0.1.12" date="2026-12-28">
+      <description>
+        <ul>
+          <li>Fixed video showing solid blue under decimal-comma locales</li>
+          <li>Fixed Ctrl+Q and menu Quit aborting after a delay</li>
+          <li>Fixed rapid mute toggles and mute button state</li>
+          <li>Pin window now uses the Aelum compositor</li>
+          <li>Opening several files at once now creates a playlist</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.11" date="2026-12-27">
       <description>
         <ul>
