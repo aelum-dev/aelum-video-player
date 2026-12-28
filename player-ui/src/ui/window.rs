@@ -29,6 +29,7 @@ use player_video::VideoArea;
 use crate::i18n;
 use crate::Shared;
 
+use super::center;
 use super::controls::{Controls, IDLE_TICK_MS};
 use super::now_ms;
 use super::{dnd, seek, volume};
@@ -333,84 +334,6 @@ struct PlayBar {
     fullscreen_button: gtk::Button,
 }
 
-/// The big play/pause button in the middle of the video, with the chapter
-/// jumps flanking it. Every button is an `.osd .circular` one — libadwaita's
-/// own over-content control (dark disc, white ink, its own hover/press states)
-/// — and the row rides with the interface: faded whenever that is, and the
-/// play button the only control left standing when nothing is loaded (the
-/// idle-hide never hides that state — see `Controls::idle_tick`).
-///
-/// The chapter buttons start hidden and `Controls::set_chapters` shows them:
-/// a title without at least two markers has nowhere to jump, and a button
-/// that cannot do anything is not drawn.
-struct CenterRow {
-    revealer: gtk::Revealer,
-    play: gtk::Button,
-    prev_chapter: gtk::Button,
-    next_chapter: gtk::Button,
-}
-
-fn build_center() -> CenterRow {
-    let play = gtk::Button::builder()
-        .icon_name(Controls::play_icon(true))
-        .action_name("app.play-pause")
-        .build();
-    play.add_css_class("osd");
-    play.add_css_class("circular");
-    play.add_css_class("center-play");
-
-    // Previous/next **chapter**, beside the play button: these are the
-    // reach-for-them-while-watching controls, and the row is where the eyes
-    // already are. They carry `app.chapter-prev/next` (Ctrl+←/→), and their
-    // icons are the *seek* pair rather than the bar's *skip* pair — inside
-    // the title versus to another file is the difference being drawn.
-    //
-    // `valign: center` is not decoration: the row is as tall as the 92px
-    // play button, and a box stretches its children to fill vertically —
-    // the chapter buttons' press box would be a 56x92 ellipse, not a circle.
-    let prev_chapter = gtk::Button::builder()
-        .icon_name("media-seek-backward-symbolic")
-        .action_name("app.chapter-prev")
-        .tooltip_text(i18n::t("center.prevChapter"))
-        .build();
-    prev_chapter.add_css_class("osd");
-    prev_chapter.add_css_class("circular");
-    prev_chapter.add_css_class("center-skip");
-    prev_chapter.set_valign(gtk::Align::Center);
-    prev_chapter.set_visible(false);
-    let next_chapter = gtk::Button::builder()
-        .icon_name("media-seek-forward-symbolic")
-        .action_name("app.chapter-next")
-        .tooltip_text(i18n::t("center.nextChapter"))
-        .build();
-    next_chapter.add_css_class("osd");
-    next_chapter.add_css_class("circular");
-    next_chapter.add_css_class("center-skip");
-    next_chapter.set_valign(gtk::Align::Center);
-    next_chapter.set_visible(false);
-
-    let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    row.append(&prev_chapter);
-    row.append(&play);
-    row.append(&next_chapter);
-
-    let revealer = gtk::Revealer::new();
-    revealer.set_child(Some(&row));
-    revealer.set_transition_type(gtk::RevealerTransitionType::Crossfade);
-    revealer.set_transition_duration(250);
-    revealer.set_halign(gtk::Align::Center);
-    revealer.set_valign(gtk::Align::Center);
-    // Start revealed to match the controls' initial state (the player opens
-    // paused with nothing loaded); `refresh` owns its visibility from then on.
-    revealer.set_reveal_child(true);
-    CenterRow {
-        revealer,
-        play,
-        prev_chapter,
-        next_chapter,
-    }
-}
-
 /// Double-click pair state machine: `last` is the previous press time
 /// (0 = none). A press within `gap` of it completes a pair: report
 /// `fired` and reset, so a third click starts over instead of chaining
@@ -453,11 +376,19 @@ pub fn build_window(app: &adw::Application, shared: &Shared) -> adw::Application
     fs_playbar.set_valign(gtk::Align::End);
     fs_playbar.set_hexpand(true);
 
-    let center = build_center();
+    let center = center::build_center();
+    let center_scale = center::CenterScale::new(&center);
+    let scale_tick = center_scale.clone();
+    video.add_tick_callback(move |video, _clock| {
+        scale_tick.fit(video.width(), video.height());
+        glib::ControlFlow::Continue
+    });
     let volume_osd = volume::build(shared);
     let seek_handle = seek::attach(&bar.seek, &shared.engine);
 
     let controls = Controls {
+        video: video.clone().upcast(),
+        center_scale,
         toolbar: toolbar.clone(),
         playbar: playbar.clone(),
         fs_playbar: fs_playbar.clone(),
@@ -476,7 +407,7 @@ pub fn build_window(app: &adw::Application, shared: &Shared) -> adw::Application
         fullscreen_button: bar.fullscreen_button,
         pin_button: bar.pin_button,
         center: center.revealer.clone(),
-        center_button: center.play.clone(),
+        center_play_image: center.play_image.clone(),
         center_prev_chapter: center.prev_chapter.clone(),
         center_next_chapter: center.next_chapter.clone(),
         volume_osd: volume_osd.clone(),

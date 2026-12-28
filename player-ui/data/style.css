@@ -120,21 +120,12 @@ button.aelum-pin:checked:hover {
    it: `.osd .circular` buttons — libadwaita's over-content control, its
    hover/press states included; the disc itself comes from the shell rules
    above, and over a bright frame it is what makes the white glyph read.
-   Only the sizes are ours: the play button is the obvious target,
-   the skips one step below it. */
-button.center-play {
-    min-height: 92px;
-    min-width: 92px;
-    padding: 0;
-    -gtk-icon-size: 44px;
-    border-radius: 999px;
-}
-
+   Shape only: ui::center writes each button's request and icon pixel size
+   directly from the video area's short side, so no restyle is needed while
+   the window resizes. */
+button.center-play,
 button.center-skip {
-    min-height: 56px;
-    min-width: 56px;
     padding: 0;
-    -gtk-icon-size: 28px;
     border-radius: 999px;
 }
 

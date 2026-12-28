@@ -12,13 +12,16 @@
 //! The modules follow the pieces of the window, not the GTK class hierarchy:
 //!
 //! * [`window`]   — window assembly: toolbar view, header, playback bar,
-//!   center button, double-click fullscreen
+//!   double-click fullscreen
+//! * [`center`]   — the center play/pause row and its viewport-proportional
+//!   sizing
 //! * [`controls`] — the widget-sync struct the event pump refreshes, the
 //!   windowed/fullscreen mode switch, and the idle-hide state machine
 //! * [`seek`]     — the seek slider's ownership + commit machine
 //! * [`dnd`]      — the drop target and its hint
 //! * [`volume`]   — wheel → volume steps, and the right-edge volume OSD
 
+mod center;
 mod controls;
 mod dnd;
 mod seek;

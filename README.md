@@ -26,6 +26,8 @@ swapped, and the reason the whole pipeline is testable without a display.
   video step **chapters** instead, and are only drawn for a title that has them.
 - Step frame by frame — forward with `K`, backward with `J` (mpv's precise
   previous-frame seek, so it works on any seekable video).
+- The centered play button scales with the video area (within sane limits), so
+  it keeps its visual weight in step with the window on any screen.
 - Reopens where you left off: the play button starts the last title at the position it stopped at.
 - Follows the system light/dark variant, and picks up the desktop palette live when it is recolored.
 - Reads your own `~/.config/mpv/mpv.conf` — hardware decoding, subtitles, audio language, all of it.

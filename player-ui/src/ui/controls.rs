@@ -12,6 +12,7 @@ use player_core::{Chapter, PlaybackState};
 
 use crate::format;
 
+use super::center::CenterScale;
 use super::now_ms;
 use super::volume::VolumeOsd;
 
@@ -25,6 +26,10 @@ pub(super) const IDLE_TICK_MS: u64 = 500;
 /// idle-hide state.
 #[derive(Clone)]
 pub struct Controls {
+    /// The video surface: its allocation is what the center row scales from.
+    pub(super) video: gtk::Widget,
+    /// Dynamic CSS metrics for the center play row.
+    pub(super) center_scale: CenterScale,
     /// The chrome framing the video. In fullscreen its top bar (the header)
     /// retracts and the playback bar leaves its bottom slot.
     pub(super) toolbar: adw::ToolbarView,
@@ -62,7 +67,9 @@ pub struct Controls {
     /// Big play/pause button (`.osd .circular`) floating in the middle of
     /// the video; `refresh` owns its visibility (see there).
     pub(super) center: gtk::Revealer,
-    pub(super) center_button: gtk::Button,
+    /// The icon child inside the center button: `refresh` swaps play/pause
+    /// on the image itself so the button keeps its explicit sizing.
+    pub(super) center_play_image: gtk::Image,
     /// The chapter jumps flanking the center play button. `set_chapters` shows
     /// them only for a title that has chapters to jump between, so the row
     /// never offers a button that cannot do anything.
@@ -255,9 +262,10 @@ impl Controls {
 
     /// Sync every control from the folded playback state.
     pub fn refresh(&self, state: &PlaybackState) {
+        self.center_scale.fit(self.video.width(), self.video.height());
         // Both play buttons mirror the play state with their icon.
-        self.center_button
-            .set_icon_name(Self::play_icon(state.paused));
+        self.center_play_image
+            .set_icon_name(Some(Self::play_icon(state.paused)));
         self.play_button
             .set_icon_name(Self::play_icon(state.paused));
         // The center row rides with the interface in both modes. The one state
