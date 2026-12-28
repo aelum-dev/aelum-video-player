@@ -1,8 +1,9 @@
 # Video player
 
 A media player for the [Aelum](https://aelum.dev) desktop: GTK4 + libadwaita on the outside,
-libmpv on the inside. A GNOME header bar and a bottom playback toolbar; in fullscreen the same
-controls float over the video and fade when the pointer goes idle.
+libmpv on the inside. A borderless window filled by the video with a floating translucent HUD
+over it — a top cluster (open + title, menu + close) and a bottom dock (seek row over
+transport, volume, speed, pin and fullscreen) that fade away when the pointer goes idle.
 Binary `aelum-video-player`, app ID `aelum.videoplayer.Player`.
 
 It is a Cargo workspace of three crates with one hard rule between them: the playback core knows
@@ -12,15 +13,17 @@ swapped, and the reason the whole pipeline is testable without a display.
 ## What it does
 
 - Plays video and audio through libmpv, drawn into a `GtkGLArea` via the mpv render API.
-- A real GNOME window: header bar with the media title and a primary menu, playback controls
-  in a bottom toolbar — play/pause, seek bar with chapter ticks, volume, speed presets,
-  fullscreen. In fullscreen the toolbar floats over the video and fades when idle.
+- A borderless floating interface: the video fills the window and the controls are translucent
+  dark-glass pills over it — a top cluster with open, media title, menu and close, and a bottom
+  dock with the seek bar, play/pause, previous/next, volume, speed presets, pin and fullscreen.
+  The HUD fades out on idle in both windowed and fullscreen mode; dragging the top strip moves
+  the window.
 - A pin button (the lock icon) asks the Aelum compositor to keep the window above
   other windows and across workspaces — the player as a picture-in-picture while
   another window is the work.
-- An About dialog (`AdwAboutDialog`) behind the header's info button.
+- An About dialog (`AdwAboutDialog`) behind the primary menu.
 - Drop files on the window to open them; dropping several opens them as a playlist.
-- Opening one file builds a playlist from its directory, so the toolbar's skip buttons and the
+- Opening one file builds a playlist from its directory, so the dock's skip buttons and the
   `<` / `>` keys switch to the previous/next **file**. Opening several files at once plays
   exactly those files as a playlist instead. `Ctrl`+`←`/`→` step chapters inside a title.
 - Step frame by frame — forward with `K`, backward with `J` (mpv's precise

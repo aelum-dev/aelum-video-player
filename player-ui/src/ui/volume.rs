@@ -133,10 +133,9 @@ struct Osd {
     bar_changed: RefCell<Option<glib::SignalHandlerId>>,
 }
 
-/// The right-edge volume OSD: an `.osd` capsule (libadwaita's own
-/// over-content style — dark translucent shell, white ink) holding a volume
-/// bar that can be dragged. `show` acts only when the (volume, muted) pair
-/// actually changed.
+/// The right-edge volume OSD: a dark translucent glass capsule matching the
+/// HUD, holding a volume bar that can be dragged. `show` acts only when the
+/// (volume, muted) pair actually changed.
 #[derive(Clone)]
 pub(super) struct VolumeOsd {
     osd: Rc<Osd>,
@@ -188,7 +187,6 @@ pub(super) fn build(shared: &Shared) -> VolumeOsd {
         .build();
 
     let capsule = gtk::Box::new(gtk::Orientation::Vertical, 12);
-    capsule.add_css_class("osd");
     capsule.add_css_class("volume-osd");
     // No width request here on purpose: the readout's fixed digit slot
     // (style.css) is what keeps the capsule's width constant, and a request on

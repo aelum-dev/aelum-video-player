@@ -213,6 +213,23 @@ before trusting a version-specific claim.
   big labels leaked into the speed/volume dropdowns). Settled with
   red-border probes on both node kinds.
 
+### Floating HUD additions (GTK 4.24 / libadwaita 1.10, 2026-12-28)
+- `gtk_widget_set_can_target(widget, FALSE)` makes the widget **and its whole
+  subtree** invisible to pointer picking — a full-window layout box set that
+  way turns its buttons into click-through holes over the video. A floating
+  HUD should instead place its clusters as separate overlay children
+  (`halign`/`valign` on each), leaving the video pickable everywhere else.
+- `GtkWindow::set_decorated(false)` gives a borderless window under the Aelum
+  compositor while the compositor still clips the rounded corners and draws
+  the focus outline; a `GtkWindowHandle` inside the content still initiates
+  the move drag (`begin_move`), so the borderless window remains movable.
+- `AdwClamp` with `maximum_size` + `tightening_threshold` is the way to cap a
+  floating dock's width while letting it shrink with the window; its child
+  fills the clamped width when it has `hexpand`.
+- `GtkMenuButton::set_child()` replaces the icon/label with an explicit
+  `GtkImage` (so the HUD controls one icon pixel size), and `popover()` after
+  `set_menu_model()` lets app CSS dress the model popover as well.
+
 ### i18n / text-direction additions (GTK 4.24)
 - **Widget direction is NOT inherited.** `window.set_direction(Rtl)` leaves
   every child at LTR — both `widget.direction()` and what is drawn. Settled by
@@ -374,6 +391,11 @@ README.md, the crate pins in AGENTS.md.
   geometry tools (`hyprctl clients -j`) report logical, and `shot` takes a
   logical region but returns a physical image — convert before comparing any
   on-screen measurement.
+- In the nested Xvfb compositor, GTK Wayland clients presenting through
+  llvmpipe's dmabuf path fail to import (`dmabuf import failed to mmap:
+  Operation not permitted`) and the window is invisible in X11 capture. Launch
+  the client with `GSK_RENDERER=cairo` so GTK presents SHM; the mpv `GLArea`
+  still renders into the GL context and the capture shows the real UI.
 - The capture + input-synthesis harness lives in `scripts/uitest/` (build,
   usage, the test media fixture, worked examples and the caveats each tool
   carries: `scripts/uitest/README.md`). Two of its facts belong here:

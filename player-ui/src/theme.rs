@@ -14,18 +14,14 @@
 //!   to need an app restart. We mirror it into a provider we own and reload
 //!   that when the directory changes; the palette and the chrome variant come
 //!   from the same DMS switch, so they stay in step.
-//! * **The controls over the video** — the fullscreen playback pill and the
-//!   drop hint wear libadwaita's own `.osd` style
-//!   class: white ink and the over-video accent are theme-drawn. The theme's
-//!   `.osd` *fills* measured absent on real screens though (ink lands,
-//!   background does not), so `data/style.css` restates those shells at the
-//!   theme's own values and adds shape and sizes. The volume OSD is the
-//!   exception: it is drawn from the palette itself — surface, foreground,
-//!   accent — because its ink has to come from the same palette as the surface
-//!   under it (see the note there for why nothing in it branches on
-//!   `prefers-color-scheme`). The window background — the letterbox and the
-//!   bars' backdrop — is the app's too: cinema black in dark,
-//!   `@window_bg_color` in light.
+//! * **The floating HUD** — the top cluster, the playback dock, its popovers,
+//!   the volume OSD and the drop hint are translucent dark glass over the
+//!   video: white ink on a black-alpha shell that reads on any frame in light
+//!   and dark themes alike, with the palette's accent reserved for the play
+//!   button and slider fills. `data/style.css` owns those shells; nothing
+//!   depends on libadwaita's `.osd` fills, which measured absent on real
+//!   screens (only the ink landed). The window background is the app's too:
+//!   the letterbox is cinema black in both variants.
 //!
 //! SIGHUP is ignored — see [`ignore_hangup`].
 
@@ -185,6 +181,7 @@ mod tests {
     /// them with the user's colors.
     const PALETTE_NAMES: &[&str] = &[
         "accent_bg_color",
+        "accent_fg_color",
         "card_bg_color",
         "card_fg_color",
         "popover_fg_color",

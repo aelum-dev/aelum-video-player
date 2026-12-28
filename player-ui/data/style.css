@@ -1,28 +1,16 @@
-/* Video player application styles.
+/* Video player application styles — the floating glass HUD over the video.
  *
- * Everything that is chrome — the header bar, the bottom playback toolbar,
- * their menus, popovers and dialogs — gets no rule here beyond the window
- * background below. Its controls are plain libadwaita and follow the system
- * dark/light setting and the user's palette on their own (mirrored +
- * hot-reloaded by theme.rs); the playback bar carries the `.toolbar` class
- * while it is chrome, so the theme sizes it.
- *
- * What remains is the window background (the chrome's backdrop, through the
- * theme's transparent bars), the letterbox, and what floats *over the video*:
- * the fullscreen playback pill, the volume OSD and the drop hint. Those controls keep libadwaita's over-content look — dark shell,
- * white ink — but the shell is restated here rather than trusted to the
- * theme's `.osd` fills, which measure absent on real screens while the same
- * rules' ink lands. `data/style.css` adds the shell, the shape (radii,
- * insets), touch-sized targets, and two translucent troughs that must stay
- * visible over any picture.
+ * There is no window chrome: the window is the video, and all controls live
+ * in translucent dark-glass pills that float over the picture and fade out on
+ * idle. Their ink is fixed white and their fill is black at an alpha, so the
+ * same HUD reads on any frame in light and dark themes alike; the palette's
+ * accent is reserved for the primary play button and the slider fills. Menus,
+ * popovers and the volume OSD share the same glass treatment so nothing in the
+ * interface ever drops back to an opaque surface.
  */
 
-/* The window background: in dark mode cinema black. In light mode it follows
-   @window_bg_color: the theme's bars are transparent there, so this one color
-   is the chrome's backdrop and the bars' controls are the theme's light ones.
-   `@media (prefers-color-scheme)` is what libadwaita 1.10 itself switches
-   variants with — the window `.light`/`.dark` classes are gone from its
-   stylesheet. */
+/* The window background: cinema black around the picture. The compositor
+   clips the borderless window's corners; this is what shows behind nothing. */
 window.background.player-window {
     background-color: black;
 }
@@ -30,120 +18,211 @@ window.background.player-window {
 /* The video surface, and with it the letterbox: cinema black in both modes —
    a pale band beside the film is not what people expect. The GL sink clears
    with alpha 0 and mpv paints no background of its own (engine.rs), so this
-   is the color that shows where the picture does not reach. The over-video
-   controls are unaffected: their ink is white, which reads on black as well
-   as on any frame. */
+   is the color that shows where the picture does not reach. */
 .video-area {
     background: black;
 }
 
-@media (prefers-color-scheme: light) {
-    window.background.player-window {
-        background-color: @window_bg_color;
-    }
-}
+/* --- Floating glass shells ------------------------------------------------ */
 
-/* The over-video shells: libadwaita's `.osd` fills are the right colors —
-   restated at app priority because they are the one part of the theme that
-   does not land here, and a shell-less control over a light letterbox is
-   invisible. The values are the theme's own (its ink rules do land, so
-   they stay the theme's). The volume OSD's shell is the exception, and it is
-   in its own section below. */
-.floating-bar {
-    background-color: alpha(black, 0.7);
-}
-
-.floating-bar button.osd,
-.floating-bar menubutton.osd > button {
-    background-color: alpha(black, 0.65);
-}
-
-/* The fullscreen playback bar: an `.osd` Box. Shape and inset only. */
-.floating-bar {
-    margin: 16px;
-    padding: 8px 14px;
-    border-radius: 24px;
-}
-
-/* The playback bar keeps one control size in both chrome and the fullscreen
-   overlay: the theme would make the toolbar's flat buttons 24 px and the
-   .osd ones 32 px, so the bar jumped on fullscreen entry. Pin both to the
-   same target; the over-video shell still becomes a circle. */
-.playback-bar > button,
-.playback-bar > menubutton > button {
-    min-height: 32px;
-    min-width: 32px;
-}
-
-.floating-bar button.osd,
-.floating-bar menubutton.osd > button {
+.hud-pill {
+    background-color: alpha(black, 0.62);
+    color: white;
+    border: 1px solid alpha(white, 0.14);
     border-radius: 999px;
+    padding: 4px;
+    box-shadow: 0 4px 20px alpha(black, 0.35);
 }
 
-/* The seek trough over video: the theme tunes a trough for chrome, a
-   translucent light one stays visible over any picture. The fill and the
-   knob keep the theme's colors — inside `.osd` the accent is libadwaita's
-   own over-video white, legible on any film. */
-.floating-bar scale trough {
-    background-color: alpha(white, 0.15);
+.hud-dock {
+    background-color: alpha(black, 0.64);
+    color: white;
+    border: 1px solid alpha(white, 0.14);
+    border-radius: 26px;
+    padding: 12px 16px 10px 16px;
+    box-shadow: 0 10px 36px alpha(black, 0.45);
 }
 
-/* Time labels: digits that never shift the layout as they count. */
-.time-label {
+.hud-title {
+    color: alpha(white, 0.96);
+    font-weight: 600;
+    padding: 0 10px 0 4px;
+}
+
+/* --- HUD buttons ---------------------------------------------------------- */
+
+button.hud-button,
+menubutton.hud-button > button {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 999px;
+    background: none;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    color: white;
+}
+
+menubutton.hud-text-button > button {
+    padding: 0 12px;
     font-variant-numeric: tabular-nums;
 }
 
-/* The pin button while the window is pinned. Pinning is a state the window is
-   in, so the control stays marked rather than flashing — and only the glyph
-   takes the accent: the button keeps the flat look of its neighbours, because
-   the theme's own checked fill (a `currentColor` wash + an inset border) says
-   "pressed", not "pinned". Symbolic icons are drawn in the style's `color`, so
-   setting it on the button is what colors the lines; `@accent_bg_color` is the
-   palette's accent, which inside `.osd` the theme has already swapped for its
-   over-video one — the same rule reads on chrome and over any picture. */
+button.hud-button:hover,
+menubutton.hud-button > button:hover {
+    background-color: alpha(white, 0.14);
+}
+
+button.hud-button:active,
+menubutton.hud-button > button:active,
+menubutton.hud-button > button:checked {
+    background-color: alpha(white, 0.24);
+}
+
+/* The one filled, accent-colored control: the primary play/pause button. */
+button.play-button {
+    min-width: 46px;
+    min-height: 46px;
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    box-shadow: 0 2px 12px alpha(black, 0.35);
+}
+
+button.play-button:hover {
+    background-color: mix(@accent_bg_color, @accent_fg_color, 0.12);
+}
+
+button.play-button:active {
+    background-color: mix(@accent_bg_color, black, 0.15);
+}
+
+/* The pin button while the window is pinned: a persistent state gets a
+   persistent accent-tinted shell instead of flashing. */
 button.aelum-pin:checked {
-    background: none;
-    box-shadow: none;
-    color: @accent_bg_color;
+    background-color: alpha(@accent_bg_color, 0.32);
+    color: white;
 }
 
-/* Hover still has to answer: the rule above wins the tie against the theme's own
-   `flat:checked:hover` fill, so the tint is restated here, in the accent. */
 button.aelum-pin:checked:hover {
-    background: alpha(currentColor, 0.1);
+    background-color: alpha(@accent_bg_color, 0.45);
 }
 
-/* Drag & drop feedback: while a file drag is over the window, frame the
-   video with a dashed outline and say what the drop will do. It is an
-   overlay child drawn over the video (a window-level CSS outline would be
-   painted under the GLArea), shown only between drag-enter and
-   drag-leave/drop. White ink: the surface it frames is the letterbox, black
-   in both modes. */
-label.drop-hint {
-    margin: 14px;
-    border: 3px dashed alpha(white, 0.85);
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 1.4em;
+/* --- Dock seek row -------------------------------------------------------- */
+
+.time-label {
+    font-variant-numeric: tabular-nums;
+    color: alpha(white, 0.85);
+    font-size: 0.9em;
 }
 
-/* Volume OSD on the right edge: a capsule holding the volume bar, drawn from
-   the user's palette: the shell is the palette's window surface, the track one
-   step toward its foreground, the ink its foreground, the fill its accent. A
-   matugen/DMS palette's fg is the mirror of its bg, so this pair reads whether
-   the palette is dark or light — no `prefers-color-scheme` branch, which is
-   unreliable here (measured: a dark palette while the chrome reports light).
-   Opaque, so no film comes through. This replaces the theme's `.osd`
-   white-on-film ink for this widget: the ink has to come from the same palette
-   as the surface it sits on. */
-.volume-osd {
-    padding: 18px 10px;
+.hud-dock scale trough {
+    background-color: alpha(white, 0.20);
     border-radius: 999px;
-    background-color: @window_bg_color;
-    color: @window_fg_color;
-    /* The shell is opaque, but its edge disappears into a bright frame of
-       the video without one. */
-    box-shadow: 0 4px 24px alpha(black, 0.45);
+}
+
+.hud-dock scale trough > highlight {
+    background-color: @accent_bg_color;
+    border-radius: 999px;
+}
+
+.hud-dock scale trough > slider {
+    background-color: white;
+    background-image: none;
+    border: none;
+    box-shadow: 0 1px 4px alpha(black, 0.5);
+}
+
+/* --- Floating popovers ---------------------------------------------------- */
+
+popover.hud-popover > contents {
+    background-color: alpha(black, 0.82);
+    color: white;
+    border: 1px solid alpha(white, 0.14);
+    border-radius: 18px;
+    padding: 10px;
+    box-shadow: 0 10px 32px alpha(black, 0.5);
+}
+
+popover.hud-popover label {
+    color: white;
+}
+
+popover.hud-popover button {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: none;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    color: white;
+}
+
+popover.hud-popover button:hover {
+    background-color: alpha(white, 0.14);
+}
+
+popover.hud-popover button:active,
+popover.hud-popover button:checked {
+    background-color: alpha(@accent_bg_color, 0.42);
+}
+
+popover.hud-popover modelbutton {
+    color: white;
+    padding: 6px 10px;
+    border-radius: 8px;
+}
+
+popover.hud-popover modelbutton:hover {
+    background-color: alpha(white, 0.14);
+}
+
+popover.hud-popover scale trough {
+    background-color: alpha(white, 0.22);
+    border-radius: 999px;
+}
+
+popover.hud-popover scale trough > highlight {
+    background-color: @accent_bg_color;
+    border-radius: 999px;
+}
+
+popover.hud-popover scale trough > slider {
+    background-color: white;
+    background-image: none;
+    border: none;
+    box-shadow: 0 1px 4px alpha(black, 0.5);
+}
+
+/* --- Drag & drop feedback ------------------------------------------------- */
+
+/* While a file drag is over the window, frame the video with a dashed glass
+   outline and say what the drop will do. The video surface paints over a
+   window-level CSS outline, so this lives as an overlay child (window.rs). */
+label.drop-hint {
+    margin: 16px;
+    border: 2px dashed alpha(white, 0.8);
+    border-radius: 22px;
+    background-color: alpha(black, 0.66);
+    color: white;
+    font-weight: 600;
+    font-size: 1.3em;
+}
+
+/* --- Right-edge volume OSD ------------------------------------------------ */
+
+/* A glass capsule matching the HUD: translucent dark shell, white ink, accent
+   fill. It floats over the video and can be dragged; its capsule is the same
+   transparent material as the dock. */
+.volume-osd {
+    padding: 16px 10px;
+    border-radius: 999px;
+    background-color: alpha(black, 0.64);
+    color: white;
+    border: 1px solid alpha(white, 0.14);
+    box-shadow: 0 6px 24px alpha(black, 0.4);
 }
 
 .volume-osd scale trough {
@@ -153,7 +232,7 @@ label.drop-hint {
     padding: 0;
     border: 0;
     border-radius: 999px;
-    background-color: mix(@window_bg_color, @window_fg_color, 0.2);
+    background-color: alpha(white, 0.20);
 }
 
 /* Same radius as the track, so the fill's ends are the track's ends. */
@@ -185,9 +264,9 @@ label.drop-hint {
 }
 
 /* Muted: the level is still the number shown, so the fill steps back and
-   the icon carries the state. Same palette pair as everywhere else here. */
+   the icon carries the state. */
 .volume-osd.muted scale trough > highlight {
-    background-color: alpha(@window_fg_color, 0.35);
+    background-color: alpha(white, 0.35);
 }
 
 .volume-osd.muted label {

@@ -1,47 +1,43 @@
-//! The widgets the event pump keeps in sync, the windowed/fullscreen mode
-//! switch, and the idle-hide state machine that fades the interface while the
-//! pointer is idle — the chrome bars while windowed, the floating bar while
-//! fullscreen.
+//! The widgets the event pump keeps in sync, plus the idle-hide state machine
+//! that fades the floating HUD while the pointer is idle — in windowed and
+//! fullscreen mode alike.
 
 use std::cell::Cell;
 use std::rc::Rc;
 
 use gtk::prelude::*;
-use libadwaita as adw;
 use player_core::{Chapter, PlaybackState};
 
 use crate::format;
+use crate::i18n;
 
 use super::now_ms;
 use super::volume::VolumeOsd;
 
-/// Hide the controls this long after the last pointer motion. mpv's default is
-/// ~1 s; a little more so reaching for a button does not hide them.
+/// Hide the HUD this long after the last pointer motion. mpv's default is
+/// ~1 s; a little more so reaching for a button does not hide it.
 const IDLE_HIDE_MS: i64 = 2500;
 /// How often the idle check runs (cheap: a few `Cell` reads).
 pub(super) const IDLE_TICK_MS: u64 = 500;
 
-/// The widgets the event pump has to keep in sync, plus the mode and
-/// idle-hide state.
+/// The widgets the event pump has to keep in sync, plus the idle-hide state.
 #[derive(Clone)]
 pub struct Controls {
-    /// The chrome framing the video. In fullscreen its top bar (the header)
-    /// retracts and the playback bar leaves its bottom slot.
-    pub(super) toolbar: adw::ToolbarView,
-    /// The playback bar itself — one set of widgets, parented to the
-    /// toolbar while windowed and to `fs_playbar` while fullscreen.
-    pub(super) playbar: gtk::Box,
-    /// The bar's fullscreen parent: an empty revealer while windowed.
-    pub(super) fs_playbar: gtk::Revealer,
-    /// The bar's buttons — their style class flips with the mode
-    /// (`.flat` on chrome, `.osd` over video). Menu buttons are listed as
-    /// wrappers: the class belongs on the `menubutton` node (api-notes).
-    pub(super) bar_buttons: Vec<gtk::Widget>,
-    pub(super) play_button: gtk::Button,
+    /// The floating top cluster: open + title on the start edge, menu + close
+    /// on the end edge. Slides/fades with the bottom dock.
+    pub(super) top_revealer: gtk::Revealer,
+    /// The floating bottom dock: seek row + transport/volume/speed cluster.
+    pub(super) bottom_revealer: gtk::Revealer,
+    /// The media title in the top-left pill (falls back to the app name).
+    pub(super) title_label: gtk::Label,
+    /// The play/pause glyph. The button changes its image rather than its
+    /// child so the icon keeps the HUD's fixed pixel size.
+    pub(super) play_image: gtk::Image,
     pub(super) seek: gtk::Scale,
     pub(super) time_label: gtk::Label,
     pub(super) duration_label: gtk::Label,
     pub(super) volume_button: gtk::MenuButton,
+    pub(super) volume_image: gtk::Image,
     pub(super) volume_scale: gtk::Scale,
     /// The slider's `value-changed` handler, blocked while `refresh`
     /// syncs the slider — a sync is not an edit and must not re-enter
@@ -53,12 +49,16 @@ pub struct Controls {
     pub(super) mute_toggled: Rc<gtk::glib::SignalHandlerId>,
     pub(super) speed_button: gtk::MenuButton,
     pub(super) speed_scale: gtk::Scale,
-    pub(super) fullscreen_button: gtk::Button,
+    /// The primary menu button: its open popover keeps the HUD up.
+    pub(super) menu_button: gtk::MenuButton,
     /// The pin control. Its checked state is the app's mirror of the Aelum
     /// compositor's window state, pushed by `set_pin` — not GTK's own action
     /// binding, which refuses a boolean-stateful action on a plain button and
     /// leaves it insensitive (see the `app.pin` action in main.rs).
     pub(super) pin_button: gtk::ToggleButton,
+    /// The fullscreen glyph: swaps between enter and restore with the window
+    /// state (the button itself only carries the action).
+    pub(super) fullscreen_image: gtk::Image,
     /// Right-edge volume OSD: change sites tell it through `show_volume`,
     /// and `refresh` backstops the changes that started elsewhere (mpv).
     pub(super) volume_osd: VolumeOsd,
@@ -70,16 +70,14 @@ pub struct Controls {
     /// this the pump would snap the knob back to the stale position for a frame
     /// or two before the seek lands.
     pub(super) seek_settle: Rc<Cell<i64>>,
-    /// Pointer is over one of the floating controls, or a popover is open.
-    pub(super) hover: Rc<Cell<bool>>,
-    /// A file drag is over the window. While set, the controls stay hidden so
+    /// Number of HUD clusters the pointer is over (or a popover is open):
+    /// entering/leaving nested widgets moves the count, never a bool that a
+    /// leave could clear while still over the neighbour.
+    pub(super) hover: Rc<Cell<u32>>,
+    /// A file drag is over the window. While set, the HUD stays hidden so
     /// the drop hint has the video to itself (see `set_drag_active`).
     pub(super) dragging: Rc<Cell<bool>>,
     pub(super) revealed: Rc<Cell<bool>>,
-    /// True while the window is fullscreen: the playback bar floats over the
-    /// video instead of framing it. The idle-hide applies in both modes — what
-    /// differs is which widgets carry the interface (see `apply_revealed`).
-    pub(super) fullscreen: Rc<Cell<bool>>,
     pub(super) last_motion: Rc<Cell<i64>>,
     /// Last pointer position. Wayland re-sends the (unchanged) pointer
     /// position as a motion event after every surface commit — with a
@@ -100,61 +98,15 @@ impl Controls {
         }
     }
 
-    /// Enter (`on`) or leave fullscreen. The header retracts and the
-    /// playback bar moves between the toolbar's bottom slot (chrome) and
-    /// the overlay revealer (an `.osd` pill over the video) — one set of
-    /// widgets, so the event pump, the seek wiring and the popovers never
-    /// notice. The `.flat` ↔ `.osd` flip is what makes the same buttons
-    /// read as chrome or as over-content controls; both are theme styles.
-    pub(super) fn set_fullscreen(&self, on: bool) {
-        if self.fullscreen.get() == on {
-            return;
-        }
-        self.fullscreen.set(on);
-        if on {
-            self.toolbar.remove(&self.playbar);
-            self.playbar.remove_css_class("toolbar");
-            self.playbar.add_css_class("osd");
-            self.playbar.add_css_class("floating-bar");
-            for button in &self.bar_buttons {
-                button.remove_css_class("flat");
-                button.add_css_class("osd");
-            }
-            self.fs_playbar.set_child(Some(&self.playbar));
-        } else {
-            self.fs_playbar.set_child(None::<&gtk::Widget>);
-            self.playbar.remove_css_class("osd");
-            self.playbar.remove_css_class("floating-bar");
-            self.playbar.add_css_class("toolbar");
-            for button in &self.bar_buttons {
-                button.remove_css_class("osd");
-                button.add_css_class("flat");
-            }
-            self.toolbar.add_bottom_bar(&self.playbar);
-        }
-        // A mode change is user activity, and the new parent starts untouched:
-        // bring the interface up and push the state onto the widgets this mode
-        // uses. `poke` alone would skip it — the flag itself did not change.
-        self.poke();
-        self.apply_revealed();
-    }
-
-    /// Push the current reveal state onto the widgets that carry the interface
-    /// in this mode: both chrome bars while windowed, the floating bar (with
-    /// the header kept retracted) while fullscreen.
+    /// Push the current reveal state onto the two floating clusters.
     fn apply_revealed(&self) {
         let on = self.revealed.get() && !self.dragging.get();
-        if self.fullscreen.get() {
-            self.toolbar.set_reveal_top_bars(false);
-            self.fs_playbar.set_reveal_child(on);
-        } else {
-            self.toolbar.set_reveal_top_bars(on);
-            self.toolbar.set_reveal_bottom_bars(on);
-        }
+        self.top_revealer.set_reveal_child(on);
+        self.bottom_revealer.set_reveal_child(on);
     }
 
-    /// Show or fade the interface — the chrome bars while windowed, the
-    /// floating bar over the video while fullscreen.
+    /// Show or fade the floating HUD. The same transition runs in windowed
+    /// and fullscreen mode: nothing is docked to window chrome.
     pub(super) fn set_revealed(&self, on: bool) {
         // While a file drag is over the window the controls are forced down:
         // the drop hint owns the screen. `set_drag_active(false)` brings them
@@ -183,23 +135,23 @@ impl Controls {
         }
     }
 
-    /// Pointer activity: show the controls and restart the idle window.
+    /// Pointer activity: show the HUD and restart the idle window.
     pub(super) fn poke(&self) {
         self.last_motion.set(now_ms());
         self.set_revealed(true);
     }
 
     fn busy(&self) -> bool {
-        self.hover.get()
+        self.hover.get() > 0
             || self.volume_button.is_active()
             || self.speed_button.is_active()
+            || self.menu_button.is_active()
     }
 
-    /// Runs on the idle tick: fade the interface out when the pointer has been
-    /// still for a while and nothing is being interacted with — the chrome bars
-    /// while windowed, the floating bar while fullscreen. Playing or paused
+    /// Runs on the idle tick: fade the HUD out when the pointer has been still
+    /// for a while and nothing is being interacted with. Playing or paused
     /// makes no difference; nothing loaded does — that is the state the player
-    /// opens in, and the play button in the bar is the control there.
+    /// opens in, and the play button in the dock is the control there.
     pub(super) fn idle_tick(&self, state: &PlaybackState) {
         if !self.revealed.get() || self.busy() || state.source.is_none() {
             return;
@@ -211,10 +163,9 @@ impl Controls {
     }
 
     /// Light the pin control to match the compositor's state. A `ToggleButton`
-    /// because the theme draws the checked state for us (style.css gives it the
-    /// accent, in chrome and over video alike); nothing here reads the button
-    /// back — the state it shows comes from the Aelum compositor, never from the
-    /// click.
+    /// because the theme draws the checked state for us; nothing here reads the
+    /// button back — the state it shows comes from the Aelum compositor, never
+    /// from the click.
     pub fn set_pin(&self, on: bool) {
         self.pin_button.set_active(on);
     }
@@ -225,7 +176,8 @@ impl Controls {
         for chapter in chapters {
             if chapter.time > 0.0 {
                 // Ticks only: chapter titles as mark labels would clutter.
-                self.seek.add_mark(chapter.time, gtk::PositionType::Bottom, None);
+                self.seek
+                    .add_mark(chapter.time, gtk::PositionType::Bottom, None);
             }
         }
     }
@@ -240,14 +192,19 @@ impl Controls {
 
     /// Sync every control from the folded playback state.
     pub fn refresh(&self, state: &PlaybackState) {
-        self.play_button
-            .set_icon_name(Self::play_icon(state.paused));
-        self.time_label
-            .set_text(&format::clock(state.position));
-        self.duration_label
-            .set_text(&format::clock(state.duration));
-        self.volume_button
-            .set_icon_name(volume_icon(state.volume, state.muted));
+        self.play_image
+            .set_icon_name(Some(Self::play_icon(state.paused)));
+        let title = state
+            .title()
+            .unwrap_or_else(|| i18n::t("app.name").to_string());
+        if self.title_label.text().as_str() != title.as_str() {
+            self.title_label.set_text(&title);
+            self.title_label.set_tooltip_text(Some(&title));
+        }
+        self.time_label.set_text(&format::clock(state.position));
+        self.duration_label.set_text(&format::clock(state.duration));
+        self.volume_image
+            .set_icon_name(Some(volume_icon(state.volume, state.muted)));
         if self.mute_button.is_active() != state.muted {
             // Same rule as the volume slider: a sync is not a click.
             self.mute_button.block_signal(&self.mute_toggled);
@@ -279,14 +236,15 @@ impl Controls {
                 self.volume_scale.unblock_signal(&self.volume_scale_changed);
             }
         }
-        if !self.speed_button.is_active() && (self.speed_scale.value() - state.speed).abs() > 0.001 {
+        if !self.speed_button.is_active() && (self.speed_scale.value() - state.speed).abs() > 0.001
+        {
             self.speed_scale.set_value(state.speed);
         }
     }
 }
 
-/// Shared with the volume OSD (`ui::volume`): the icon the playbar button
-/// and the indicator show is the same one, by the same thresholds.
+/// Shared with the volume OSD (`ui::volume`): the icon the dock button and the
+/// indicator show is the same one, by the same thresholds.
 pub(super) fn volume_icon(volume: f64, muted: bool) -> &'static str {
     if muted || volume <= 0.0 {
         "audio-volume-muted-symbolic"
