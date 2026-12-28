@@ -64,8 +64,9 @@ db_entries | grep -qx 'dummy-pkg-1.0.0-1/desc' || fail "1.0.0 entry missing from
     || fail "DB/.files signatures missing"
 # pacman 7.1 requests the extensionless name; both names must carry the same
 # bytes and a valid signature.
-cmp -s "$WORK/aelum.db" "$WORK/aelum.db.tar.gz" || fail "aelum.db and aelum.db.tar.gz differ"
-cmp -s "$WORK/aelum.files" "$WORK/aelum.files.tar.gz" || fail "aelum.files and aelum.files.tar.gz differ"
+same_bytes() { [[ "$(sha256sum <"$1")" == "$(sha256sum <"$2")" ]]; }
+same_bytes "$WORK/aelum.db" "$WORK/aelum.db.tar.gz" || fail "aelum.db and aelum.db.tar.gz differ"
+same_bytes "$WORK/aelum.files" "$WORK/aelum.files.tar.gz" || fail "aelum.files and aelum.files.tar.gz differ"
 [[ -f "$WORK/aelum.db.sig" && -f "$WORK/aelum.files.sig" ]] || fail "extensionless DB signatures missing"
 gpg --verify "$WORK/aelum.db.sig" "$WORK/aelum.db" >/dev/null 2>&1 || fail "aelum.db signature does not verify"
 [[ -f "$WORK/dummy-pkg-1.0.0-1-x86_64.pkg.tar.zst.sig" ]] || fail "package .sig missing"
