@@ -103,6 +103,8 @@ fn build_header() -> adw::HeaderBar {
 fn build_playbar(shared: &Shared) -> (gtk::Box, PlayBar) {
     let bar = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     bar.add_css_class("toolbar");
+    // Permanent: pins control sizes across the toolbar/overlay swap.
+    bar.add_css_class("playback-bar");
 
     // Start as a play triangle: the player opens with nothing loaded and
     // this is the control that starts something (the last title — see

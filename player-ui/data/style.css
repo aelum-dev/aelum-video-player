@@ -68,10 +68,16 @@ button.center-skip {
     border-radius: 24px;
 }
 
-/* The playback bar keeps libadwaita's own control sizes in both chrome and
-   the fullscreen overlay: the controls must not change size when the bar
-   moves between modes. Only the over-video shell becomes a circle — its
-   colours and shape are the overlay's, its metrics are the theme's. */
+/* The playback bar keeps one control size in both chrome and the fullscreen
+   overlay: the theme would make the toolbar's flat buttons 24 px and the
+   .osd ones 32 px, so the bar jumped on fullscreen entry. Pin both to the
+   same target; the over-video shell still becomes a circle. */
+.playback-bar > button,
+.playback-bar > menubutton > button {
+    min-height: 32px;
+    min-width: 32px;
+}
+
 .floating-bar button.osd,
 .floating-bar menubutton.osd > button {
     border-radius: 999px;
