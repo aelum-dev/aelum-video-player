@@ -9,8 +9,6 @@
   "bar.prevFile": "Previous file (<)",
   "bar.speed": "Speed",
   "bar.volume": "Volume (↑/↓)",
-  "center.nextChapter": "Next chapter (Ctrl+→)",
-  "center.prevChapter": "Previous chapter (Ctrl+←)",
   "dialog.open.title": "Open media",
   "drop.hint": "Drop to play",
   "header.open": "Open media (Ctrl+O)",

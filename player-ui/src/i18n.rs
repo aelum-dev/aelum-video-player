@@ -343,8 +343,6 @@ mod tests {
             "bar.prevFile",
             "bar.speed",
             "bar.volume",
-            "center.nextChapter",
-            "center.prevChapter",
             "dialog.open.title",
             "drop.hint",
             "header.open",

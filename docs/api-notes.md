@@ -342,19 +342,6 @@ before trusting a version-specific claim.
   rawvideo (`biHeight < 0`) with `00dc`/keyframe chunks; bottom-up `00db`
   DIB frames play but do not advance `time-pos` under frame-step.
 
-### Responsive sizing additions (GTK 4.24)
-- `GtkWidget::width()`/`height()` are C getters, **not** GObject properties —
-  there is no `notify::width`/`notify::height` signal (the `height`/`width`
-  properties in the GIR belong to other widgets). To react to allocation
-  changes, use a tick callback (`WidgetExt::add_tick_callback`, comparing the
-  size and returning `ControlFlow::Continue`) or sample from the event pump.
-- Resizing a widget from an animation tick by reloading a `CssProvider`
-  restyles the whole tree every frame and reads as flicker; write the size
-  directly onto the widgets instead (`set_size_request` on the button,
-  `GtkImage::set_pixel_size` on its explicit image child). A button built
-  with `icon_name` owns an internal image whose size CSS owns — give it an
-  explicit `GtkImage` child if the icon has to scale with the button.
-
 ## Key facts learned about GL/EGL FFI
 - `glGetString(GL_EXTENSIONS)` returns **NULL** in a 4.6 core context — use
   `glGetIntegerv(GL_NUM_EXTENSIONS=0x821D)` + `glGetStringi`.

@@ -9,8 +9,6 @@
   "bar.prevFile": "Előző fájl (<)",
   "bar.speed": "Sebesség",
   "bar.volume": "Hangerő (↑/↓)",
-  "center.nextChapter": "Következő fejezet (Ctrl+→)",
-  "center.prevChapter": "Előző fejezet (Ctrl+←)",
   "dialog.open.title": "Média megnyitása",
   "drop.hint": "Engedje el a lejátszáshoz",
   "header.open": "Média megnyitása (Ctrl+O)",

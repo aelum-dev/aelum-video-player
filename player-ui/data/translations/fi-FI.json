@@ -9,8 +9,6 @@
   "bar.prevFile": "Edellinen tiedosto (<)",
   "bar.speed": "Toistonopeus",
   "bar.volume": "Äänenvoimakkuus (↑/↓)",
-  "center.nextChapter": "Seuraava kappale (Ctrl+→)",
-  "center.prevChapter": "Edellinen kappale (Ctrl+←)",
   "dialog.open.title": "Avaa media",
   "drop.hint": "Pudota tähän toistaaksesi",
   "header.open": "Avaa media (Ctrl+O)",

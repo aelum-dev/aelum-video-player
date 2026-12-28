@@ -14,8 +14,8 @@
 //!   to need an app restart. We mirror it into a provider we own and reload
 //!   that when the directory changes; the palette and the chrome variant come
 //!   from the same DMS switch, so they stay in step.
-//! * **The controls over the video** — the fullscreen playback pill, the
-//!   center play row and the drop hint wear libadwaita's own `.osd` style
+//! * **The controls over the video** — the fullscreen playback pill and the
+//!   drop hint wear libadwaita's own `.osd` style
 //!   class: white ink and the over-video accent are theme-drawn. The theme's
 //!   `.osd` *fills* measured absent on real screens though (ink lands,
 //!   background does not), so `data/style.css` restates those shells at the

@@ -9,8 +9,6 @@
   "bar.prevFile": "前のファイル (<)",
   "bar.speed": "再生速度",
   "bar.volume": "音量 (↑/↓)",
-  "center.nextChapter": "次のチャプター (Ctrl+→)",
-  "center.prevChapter": "前のチャプター (Ctrl+←)",
   "dialog.open.title": "メディアを開く",
   "drop.hint": "ドロップすると再生されます",
   "header.open": "メディアを開く (Ctrl+O)",

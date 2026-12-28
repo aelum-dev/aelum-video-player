@@ -12,7 +12,6 @@ use player_core::{Chapter, PlaybackState};
 
 use crate::format;
 
-use super::center::CenterScale;
 use super::now_ms;
 use super::volume::VolumeOsd;
 
@@ -26,10 +25,6 @@ pub(super) const IDLE_TICK_MS: u64 = 500;
 /// idle-hide state.
 #[derive(Clone)]
 pub struct Controls {
-    /// The video surface: its allocation is what the center row scales from.
-    pub(super) video: gtk::Widget,
-    /// Dynamic CSS metrics for the center play row.
-    pub(super) center_scale: CenterScale,
     /// The chrome framing the video. In fullscreen its top bar (the header)
     /// retracts and the playback bar leaves its bottom slot.
     pub(super) toolbar: adw::ToolbarView,
@@ -64,17 +59,6 @@ pub struct Controls {
     /// binding, which refuses a boolean-stateful action on a plain button and
     /// leaves it insensitive (see the `app.pin` action in main.rs).
     pub(super) pin_button: gtk::ToggleButton,
-    /// Big play/pause button (`.osd .circular`) floating in the middle of
-    /// the video; `refresh` owns its visibility (see there).
-    pub(super) center: gtk::Revealer,
-    /// The icon child inside the center button: `refresh` swaps play/pause
-    /// on the image itself so the button keeps its explicit sizing.
-    pub(super) center_play_image: gtk::Image,
-    /// The chapter jumps flanking the center play button. `set_chapters` shows
-    /// them only for a title that has chapters to jump between, so the row
-    /// never offers a button that cannot do anything.
-    pub(super) center_prev_chapter: gtk::Button,
-    pub(super) center_next_chapter: gtk::Button,
     /// Right-edge volume OSD: change sites tell it through `show_volume`,
     /// and `refresh` backstops the changes that started elsewhere (mpv).
     pub(super) volume_osd: VolumeOsd,
@@ -106,7 +90,7 @@ pub struct Controls {
 }
 
 impl Controls {
-    /// Icon for the play/pause buttons: the action the click performs —
+    /// Icon for the play/pause button: the action the click performs —
     /// pause bars while playing, play triangle while paused.
     pub(super) fn play_icon(paused: bool) -> &'static str {
         if paused {
@@ -215,7 +199,7 @@ impl Controls {
     /// still for a while and nothing is being interacted with — the chrome bars
     /// while windowed, the floating bar while fullscreen. Playing or paused
     /// makes no difference; nothing loaded does — that is the state the player
-    /// opens in, and the play button is the only control there.
+    /// opens in, and the play button in the bar is the control there.
     pub(super) fn idle_tick(&self, state: &PlaybackState) {
         if !self.revealed.get() || self.busy() || state.source.is_none() {
             return;
@@ -235,8 +219,7 @@ impl Controls {
         self.pin_button.set_active(on);
     }
 
-    /// Draw chapter ticks on the seek slider, and show the on-video chapter
-    /// jumps for a title that actually has chapters.
+    /// Draw chapter ticks on the seek slider.
     pub fn set_chapters(&self, chapters: &[Chapter]) {
         self.seek.clear_marks();
         for chapter in chapters {
@@ -245,11 +228,6 @@ impl Controls {
                 self.seek.add_mark(chapter.time, gtk::PositionType::Bottom, None);
             }
         }
-        // One marker is the start of an unmarked title: `add chapter ±1` has
-        // nowhere to go, so two is the first list worth buttons for.
-        let jumpable = chapters.len() >= 2;
-        self.center_prev_chapter.set_visible(jumpable);
-        self.center_next_chapter.set_visible(jumpable);
     }
 
     /// Tell the volume OSD now, from the widget that just changed the
@@ -262,17 +240,8 @@ impl Controls {
 
     /// Sync every control from the folded playback state.
     pub fn refresh(&self, state: &PlaybackState) {
-        self.center_scale.fit(self.video.width(), self.video.height());
-        // Both play buttons mirror the play state with their icon.
-        self.center_play_image
-            .set_icon_name(Some(Self::play_icon(state.paused)));
         self.play_button
             .set_icon_name(Self::play_icon(state.paused));
-        // The center row rides with the interface in both modes. The one state
-        // where it must survive is "nothing loaded", and that is what
-        // `idle_tick` refuses to hide — so the play button the player opens
-        // with is never faded away.
-        self.center.set_reveal_child(self.revealed.get());
         self.time_label
             .set_text(&format::clock(state.position));
         self.duration_label

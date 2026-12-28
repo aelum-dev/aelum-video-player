@@ -29,7 +29,6 @@ use player_video::VideoArea;
 use crate::i18n;
 use crate::Shared;
 
-use super::center;
 use super::controls::{Controls, IDLE_TICK_MS};
 use super::now_ms;
 use super::{dnd, seek, volume};
@@ -376,19 +375,10 @@ pub fn build_window(app: &adw::Application, shared: &Shared) -> adw::Application
     fs_playbar.set_valign(gtk::Align::End);
     fs_playbar.set_hexpand(true);
 
-    let center = center::build_center();
-    let center_scale = center::CenterScale::new(&center);
-    let scale_tick = center_scale.clone();
-    video.add_tick_callback(move |video, _clock| {
-        scale_tick.fit(video.width(), video.height());
-        glib::ControlFlow::Continue
-    });
     let volume_osd = volume::build(shared);
     let seek_handle = seek::attach(&bar.seek, &shared.engine);
 
     let controls = Controls {
-        video: video.clone().upcast(),
-        center_scale,
         toolbar: toolbar.clone(),
         playbar: playbar.clone(),
         fs_playbar: fs_playbar.clone(),
@@ -406,10 +396,6 @@ pub fn build_window(app: &adw::Application, shared: &Shared) -> adw::Application
         speed_scale: bar.speed_scale,
         fullscreen_button: bar.fullscreen_button,
         pin_button: bar.pin_button,
-        center: center.revealer.clone(),
-        center_play_image: center.play_image.clone(),
-        center_prev_chapter: center.prev_chapter.clone(),
-        center_next_chapter: center.next_chapter.clone(),
         volume_osd: volume_osd.clone(),
         seeking: seek_handle.seeking,
         seek_settle: seek_handle.seek_settle,
@@ -424,8 +410,6 @@ pub fn build_window(app: &adw::Application, shared: &Shared) -> adw::Application
     let overlay = gtk::Overlay::new();
     overlay.set_child(Some(&video));
     overlay.add_overlay(&fs_playbar);
-    // Last: the center row sits above the bars if they ever overlap.
-    overlay.add_overlay(&center.revealer);
     // The volume OSD on the right edge: shown on any volume change, fading
     // again on its own, and draggable while up (see `ui::volume`).
     overlay.add_overlay(volume_osd.revealer());
@@ -471,14 +455,10 @@ pub fn build_window(app: &adw::Application, shared: &Shared) -> adw::Application
     }
     window.add_controller(motion);
 
-    // Resting the pointer on either bar, the center row, or in a popover must
-    // not hide it — the interface does not vanish out from under a hand that is
-    // already reaching for it.
-    let hover_targets: Vec<gtk::Widget> = vec![
-        header.upcast(),
-        playbar.clone().upcast(),
-        center.revealer.clone().upcast(),
-    ];
+    // Resting the pointer on either bar, or in a popover, must not hide it —
+    // the interface does not vanish out from under a hand that is already
+    // reaching for it.
+    let hover_targets: Vec<gtk::Widget> = vec![header.upcast(), playbar.clone().upcast()];
     for bar in &hover_targets {
         let hover_motion = gtk::EventControllerMotion::new();
         {
@@ -522,7 +502,7 @@ pub fn build_window(app: &adw::Application, shared: &Shared) -> adw::Application
 
     // Double-click on the video toggles fullscreen. Play/pause is *not* bound
     // to clicking the video (that was an easy accidental pause); it lives on
-    // the center button, the bar, and Space.
+    // the playback bar and Space.
     //
     // Manual pair detection, not `GestureClick`: its multi-press counter
     // keeps climbing while clicks stay inside its timing window (3, 4, 5…),

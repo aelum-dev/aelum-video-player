@@ -9,8 +9,6 @@
   "bar.prevFile": "이전 파일 (<)",
   "bar.speed": "재생 속도",
   "bar.volume": "음량 (↑/↓)",
-  "center.nextChapter": "다음 챕터 (Ctrl+→)",
-  "center.prevChapter": "이전 챕터 (Ctrl+←)",
   "dialog.open.title": "미디어 열기",
   "drop.hint": "놓으면 재생됩니다",
   "header.open": "미디어 열기 (Ctrl+O)",

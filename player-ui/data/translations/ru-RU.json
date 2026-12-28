@@ -9,8 +9,6 @@
   "bar.prevFile": "Предыдущий файл (<)",
   "bar.speed": "Скорость",
   "bar.volume": "Громкость (↑/↓)",
-  "center.nextChapter": "Следующая глава (Ctrl+→)",
-  "center.prevChapter": "Предыдущая глава (Ctrl+←)",
   "dialog.open.title": "Открыть медиафайлы",
   "drop.hint": "Отпустите, чтобы воспроизвести",
   "header.open": "Открыть медиафайлы (Ctrl+O)",

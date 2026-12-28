@@ -9,8 +9,7 @@
  *
  * What remains is the window background (the chrome's backdrop, through the
  * theme's transparent bars), the letterbox, and what floats *over the video*:
- * the fullscreen playback pill, the center play row, the volume OSD and the
- * drop hint. Those controls keep libadwaita's over-content look — dark shell,
+ * the fullscreen playback pill, the volume OSD and the drop hint. Those controls keep libadwaita's over-content look — dark shell,
  * white ink — but the shell is restated here rather than trusted to the
  * theme's `.osd` fills, which measure absent on real screens while the same
  * rules' ink lands. `data/style.css` adds the shell, the shape (radii,
@@ -55,9 +54,7 @@ window.background.player-window {
 }
 
 .floating-bar button.osd,
-.floating-bar menubutton.osd > button,
-button.center-play,
-button.center-skip {
+.floating-bar menubutton.osd > button {
     background-color: alpha(black, 0.65);
 }
 
@@ -114,19 +111,6 @@ button.aelum-pin:checked {
    `flat:checked:hover` fill, so the tint is restated here, in the accent. */
 button.aelum-pin:checked:hover {
     background: alpha(currentColor, 0.1);
-}
-
-/* Big play/pause in the middle of the video and the skip buttons flanking
-   it: `.osd .circular` buttons — libadwaita's over-content control, its
-   hover/press states included; the disc itself comes from the shell rules
-   above, and over a bright frame it is what makes the white glyph read.
-   Shape only: ui::center writes each button's request and icon pixel size
-   directly from the video area's short side, so no restyle is needed while
-   the window resizes. */
-button.center-play,
-button.center-skip {
-    padding: 0;
-    border-radius: 999px;
 }
 
 /* Drag & drop feedback: while a file drag is over the window, frame the

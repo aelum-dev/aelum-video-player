@@ -9,8 +9,6 @@
   "bar.prevFile": "Fichier précédent (<)",
   "bar.speed": "Vitesse",
   "bar.volume": "Volume (↑/↓)",
-  "center.nextChapter": "Chapitre suivant (Ctrl+→)",
-  "center.prevChapter": "Chapitre précédent (Ctrl+←)",
   "dialog.open.title": "Ouvrir un média",
   "drop.hint": "Déposer pour lire",
   "header.open": "Ouvrir un média (Ctrl+O)",

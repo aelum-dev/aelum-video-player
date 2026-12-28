@@ -9,8 +9,6 @@
   "bar.prevFile": "Vorherige Datei (<)",
   "bar.speed": "Geschwindigkeit",
   "bar.volume": "Lautstärke (↑/↓)",
-  "center.nextChapter": "Nächstes Kapitel (Ctrl+→)",
-  "center.prevChapter": "Vorheriges Kapitel (Ctrl+←)",
   "dialog.open.title": "Medien öffnen",
   "drop.hint": "Datei hier ablegen, um sie abzuspielen",
   "header.open": "Medien öffnen (Ctrl+O)",
